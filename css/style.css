@@ -5,7 +5,7 @@
 }
 
 body {
-  font-family: Arial, sans-serif;
+  font-family: 'Montserrat', Arial, sans-serif;
   background-color: #ffffff;
   color: #333333;
 }
@@ -15,23 +15,40 @@ header {
   padding: 1rem;
 }
 
-.navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.nav-links {
+/*Navigation Bar Design*/
+.navbar ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 60px;
+}
+
+.navbar li {
   display: flex;
-  gap: 1rem;
+  align-items: center;
+  justify-content: center;
 }
 
-.nav-links a {
+.navbar {
+  background-color: #ffffff;
+  border-bottom: 2px solid #d4af37; /* gold accent */
+}
+
+.navbar a {
   text-decoration: none;
-  color: #333;
+  color: #d4af37; /* gold */
+  font-size: 1.1rem;
+  font-weight: 500;
 }
 
+.navbar a:hover {
+  color: #b8962e;
+  transition: color 0.3s ease;
+}
+
+/*Main Body*/
 main {
   padding: 2rem;
   min-height: 70vh;
