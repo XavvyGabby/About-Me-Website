@@ -27,6 +27,15 @@ header {
   background-color: #f5f5f5;
 }
 
+/* Profile */
+.profile-image {
+  display: block;
+  max-width: 180px;
+  margin: 0 auto 1.5rem;
+  border-radius: 50%;
+  border: 3px solid #d4af37;
+}
+
 /* Navigation Bar Design */
 .navbar {
   border-bottom: 2px solid #d4af37; /* gold accent */
@@ -118,4 +127,22 @@ footer {
   background-color: #d4af37;
   color: #fff;
   transition: all 0.3s ease;
+}
+
+/* About Page */
+.about {
+  max-width: 800px;
+  margin: 3rem auto;
+  padding: 0 1rem;
+}
+
+.about h2 {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.about p {
+  margin-bottom: 1.25rem;
+  line-height: 1.7;
+  color: #555;
 }
