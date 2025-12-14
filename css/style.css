@@ -146,3 +146,49 @@ footer {
   line-height: 1.7;
   color: #555;
 }
+/* Carousel */
+.carousel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 3rem;
+}
+
+.carousel-track-container {
+  width: 500px;
+  overflow: hidden;
+}
+
+.carousel-track {
+  display: flex;
+  transition: transform 0.4s ease;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.carousel-slide {
+  min-width: 100%;
+}
+
+.carousel-slide img {
+  width: 100%;
+  display: block;
+  border-radius: 6px;
+  border: 3px solid #d4af37;
+}
+
+.carousel-btn {
+  background-color: #fff;
+  border: 2px solid #d4af37;
+  color: #d4af37;
+  font-size: 1.2rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+
+.carousel-btn:hover {
+  background-color: #d4af37;
+  color: #fff;
+}
