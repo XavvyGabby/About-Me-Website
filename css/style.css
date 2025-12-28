@@ -5,6 +5,17 @@
   padding: 0;
 }
 
+@media (max-width: 768px) {
+  body {
+    font-size: 0.95rem;
+  }
+
+  h1,
+  h2 {
+    text-align: center;
+  }
+}
+
 h1,
 h2,
 h3 {
@@ -37,6 +48,23 @@ header {
 }
 
 /* Navigation Bar Design */
+
+nav ul {
+  display: flex;
+  justify-content: space-evenly;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  nav ul {
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+}
+
 .navbar {
   border-bottom: 2px solid #d4af37; /* gold accent */
 }
@@ -153,7 +181,8 @@ footer {
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  margin-top: 3rem;
+  max-width: 90%;
+  margin: 2rem auto;
 }
 
 .carousel-track-container {
@@ -167,6 +196,11 @@ footer {
   list-style: none;
   padding: 0;
   margin: 0;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
 }
 
 .carousel-slide {
@@ -192,4 +226,68 @@ footer {
 .carousel-btn:hover {
   background-color: #d4af37;
   color: #fff;
+}
+
+/* Contact Section */
+.contact {
+  max-width: 600px;
+  margin: 3rem auto;
+  padding: 0 1rem;
+}
+
+.contact h2 {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.contact p {
+  text-align: center;
+  margin-bottom: 2rem;
+  color: #555;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.form-group input,
+.form-group textarea {
+  padding: 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #d4af37;
+}
+
+.submit-btn {
+  align-self: center;
+  padding: 0.75rem 1.5rem;
+  background-color: #fff;
+  border: 2px solid #d4af37;
+  color: #d4af37;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.submit-btn:hover {
+  background-color: #d4af37;
+  color: #fff;
+  transition: all 0.3s ease;
 }
