@@ -9,8 +9,8 @@ export const site = {
   email: "xandergabrielsalamat01@gmail.com",
   github: "https://github.com/XavvyGabby",
   linkedin: "https://www.linkedin.com/in/xander-gabriel-salamat-4b6178379",
-  repo: "https://github.com/xavvygabby/about-me-website",
-  liveUrl: "https://xavvygabby.github.io/about-me-website/",
+  repo: "https://github.com/XavvyGabby/About-Me-Website",
+  liveUrl: "https://xavvygabby.github.io/About-Me-Website/",
 
   formspreeId: "", // TODO (Xander): create the Formspree form and paste its ID
   cv: "", // Added later, e.g. "Xander-Salamat-CV.pdf" (file goes in public/)
