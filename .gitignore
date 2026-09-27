@@ -1,0 +1,6 @@
+node_modules
+dist
+# Full-size source videos; only small preview clips go in public/
+media-originals
+*.local
+.DS_Store

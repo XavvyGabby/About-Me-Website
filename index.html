@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-mode="light" data-roman="false">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Xander Salamat — Full-Stack Developer</title>
+    <meta
+      name="description"
+      content="Xander Salamat is an aspiring full-stack developer in Auckland, NZ, building web apps with React and JavaScript."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Xander Salamat — Full-Stack Developer" />
+    <meta
+      property="og:description"
+      content="Projects, skills and experience of Xander Salamat, an aspiring full-stack developer in Auckland, NZ."
+    />
+    <!-- TODO: og:image preview (1200x630) once the design is final -->
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap"
+    />
+
+    <!-- Apply the saved theme before React mounts so there's no flash. Keep in sync with src/hooks/useTheme.js -->
+    <script>
+      (function () {
+        try {
+          var t = JSON.parse(localStorage.getItem("xs-theme")) || {};
+          document.documentElement.setAttribute("data-mode", t.dark === true ? "dark" : "light");
+          document.documentElement.setAttribute("data-roman", t.roman === true ? "true" : "false");
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

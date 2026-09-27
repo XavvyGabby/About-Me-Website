@@ -1,0 +1,61 @@
+import { useRef, useState } from "react";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { useTheme } from "../hooks/useTheme.js";
+import { experience } from "../data/experience.js";
+import { romanArt } from "../data/credits.js";
+import { formatPeriod } from "../utils/roman.js";
+import Scene from "./Scene.jsx";
+import SectionHeading from "./SectionHeading.jsx";
+import RomanFigure from "./RomanFigure.jsx";
+import { Stagger, StaggerItem } from "./Reveal.jsx";
+import Todo from "./Todo.jsx";
+
+export default function Experience({ direction }) {
+  const { roman } = useTheme();
+  const reduceMotion = useReducedMotion();
+  const timelineRef = useRef(null);
+  // The gold line draws from the first entry to the last as the timeline scrolls through the view.
+  const { scrollYProgress } = useScroll({ target: timelineRef, offset: ["start 85%", "end 55%"] });
+
+  // Each dot lights up once the line's tip passes it (dot centre = 12px into its entry).
+  const [reached, setReached] = useState(0);
+  useMotionValueEvent(scrollYProgress, "change", (progress) => {
+    const ol = timelineRef.current;
+    if (!ol) return;
+    const items = ol.querySelectorAll(".timeline-item");
+    setReached([...items].filter((li) => (li.offsetTop + 12) / ol.offsetHeight <= progress).length);
+  });
+  const lit = reduceMotion ? experience.length : reached;
+
+  return (
+    <Scene id="experience" className="section" direction={direction} aria-labelledby="experience-title">
+      <div className="container">
+        <SectionHeading id="experience-title" number={4} title="Experience" latin="Cursus honorum" />
+        <div className="experience-layout">
+          <Stagger as="ol" ref={timelineRef} className="timeline" gap={0.12}>
+            <motion.span
+              className="timeline-line"
+              aria-hidden="true"
+              style={{ scaleY: reduceMotion ? 1 : scrollYProgress }}
+            />
+            {experience.map((item, i) => (
+              <StaggerItem
+                as="li"
+                key={`${item.role}-${item.from.year}`}
+                className={`timeline-item${i < lit ? " is-reached" : ""}`}
+              >
+                <p className="timeline-date">{formatPeriod(item.from, item.to, roman)}</p>
+                <h3>
+                  {item.role}
+                  <span className="timeline-org"> · {item.org || <Todo>provider</Todo>}</span>
+                </h3>
+                <p>{item.description || <Todo>one line on what this covers</Todo>}</p>
+              </StaggerItem>
+            ))}
+          </Stagger>
+          <RomanFigure art={romanArt.trajan} width={220} className="trajan-figure" />
+        </div>
+      </div>
+    </Scene>
+  );
+}
