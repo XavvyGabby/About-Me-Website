@@ -1,21 +1,23 @@
-import { site } from "../../data/site.js";
+import { initials, site } from "../../data/site.js";
 import { toRoman } from "../../utils/roman.js";
 
 // Draws the ID card (front + back) and the strap texture for each theme (PORTFOLIO_PLAN §8)
 // onto canvases, so the 3D badge matches the static badge without exported image files.
 // Colours mirror src/styles/tokens.css — keep them in sync.
 const THEMES = {
+  // Light themes: warm off-white (pure white blew out under the 3D lights and vanished into the
+  // cream page) plus a gold inner `frame` so the card's outline reads against the background.
   light: {
-    roman: false, card: "#FFFFFF", band: "#D4AF37", strap: "#D4AF37", strapEdge: "#B8962E", strapText: "#1F1D1A",
-    text: "#1F1D1A", muted: "#4A463F", accent: "#735A12", photo: "#F1EDE2", line: "#E6E0CF",
+    roman: false, card: "#F3EEE3", band: "#D4AF37", strap: "#D4AF37", strapEdge: "#B8962E", strapText: "#1F1D1A",
+    text: "#1F1D1A", muted: "#4A463F", accent: "#735A12", photo: "#E6DFCF", line: "#D6CDB6", frame: "#B8962E",
   },
   dark: {
     roman: false, card: "#1B1A18", band: "#D4AF37", strap: "#D4AF37", strapEdge: "#B8962E", strapText: "#121212",
     text: "#F2EFE8", muted: "#A9A396", accent: "#E0BF4F", photo: "#26241F", line: "#2F2C25",
   },
   romanLight: {
-    roman: true, card: "#FBF8F1", band: "#7A1F1F", strap: "#7A1F1F", strapEdge: "#B08D2E", strapText: "#F1D48A",
-    text: "#2A2320", muted: "#4C433B", accent: "#7A1F1F", photo: "#E9E1CF", line: "#D9CDB4",
+    roman: true, card: "#F1EADB", band: "#7A1F1F", strap: "#7A1F1F", strapEdge: "#B08D2E", strapText: "#F1D48A",
+    text: "#2A2320", muted: "#4C433B", accent: "#7A1F1F", photo: "#E2D7C0", line: "#CFC1A3", frame: "#B08D2E",
   },
   romanDark: {
     roman: true, card: "#211915", band: "#A8322D", strap: "#A8322D", strapEdge: "#C9A24A", strapText: "#F1D48A",
@@ -48,13 +50,18 @@ function faceCanvas() {
   return { canvas, ctx };
 }
 
+// With `maxWidth`, long text steps its font size down until it fits (instead of fillText's squash).
 function text(ctx, str, x, y, { font: f, color, align = "left", spacing = 0, maxWidth }) {
   ctx.font = f;
   ctx.fillStyle = color;
   ctx.textAlign = align;
   ctx.textBaseline = "alphabetic";
   if ("letterSpacing" in ctx) ctx.letterSpacing = `${spacing}px`;
-  ctx.fillText(str, x, y, maxWidth);
+  for (let size = parseInt(f.match(/(\d+)px/)[1]); maxWidth && size > 12 && ctx.measureText(str).width > maxWidth; ) {
+    size -= 2;
+    ctx.font = f.replace(/\d+px/, `${size}px`);
+  }
+  ctx.fillText(str, x, y);
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
 }
 
@@ -84,8 +91,16 @@ function drawFront(t, portrait) {
   // Top band (the model's metal clip sits over this area).
   ctx.fillStyle = t.band;
   ctx.fillRect(0, 0, LW, 130);
+  if (t.frame) {
+    // Inset so the model's rounded corners don't clip it.
+    ctx.strokeStyle = t.frame;
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.roundRect(24, 24, LW - 48, FACE_H - 48, 36);
+    ctx.stroke();
+  }
 
-  text(ctx, t.roman ? "X·S" : "XS", PAD, 232, { font: font(t, "display", 64), color: t.text, spacing: t.roman ? 4 : 0 });
+  text(ctx, initials(t.roman), PAD, 232, { font: font(t, "display", 64), color: t.text, spacing: t.roman ? 4 : 0 });
   text(ctx, t.roman ? "CIVIS · DEV" : "DEVELOPER", LW - PAD, 224, {
     font: font(t, "label", 30), color: t.accent, align: "right", spacing: 6,
   });
@@ -150,8 +165,13 @@ function drawBack(t) {
   ctx.lineWidth = 6;
   ctx.strokeRect(PAD / 2, 160, LW - PAD, FACE_H - 160 - PAD / 2);
 
-  text(ctx, t.roman ? "X·S" : "XS", center, 700, { font: font(t, "display", 240), color: t.strapText, align: "center", spacing: t.roman ? 12 : 0 });
-  text(ctx, site.name.toUpperCase(), center, 860, { font: font(t, "label", 36), color: t.strapText, align: "center", spacing: 8 });
+  const fit = LW - PAD * 2;
+  text(ctx, initials(t.roman), center, 700, {
+    font: font(t, "display", 240), color: t.strapText, align: "center", spacing: t.roman ? 12 : 0, maxWidth: fit,
+  });
+  text(ctx, site.name.toUpperCase(), center, 860, {
+    font: font(t, "label", 36), color: t.strapText, align: "center", spacing: 8, maxWidth: fit,
+  });
   text(ctx, t.roman ? `ROMA · ${toRoman(site.year)}` : `PORTFOLIO · ${site.year}`, center, 920, {
     font: font(t, "label", 28), color: t.strapText, align: "center", spacing: 6,
   });
@@ -172,7 +192,7 @@ function drawStrap(t) {
   ctx.fillRect(0, 0, 1024, 22);
   ctx.fillRect(0, 234, 1024, 22);
 
-  text(ctx, t.roman ? "X·S · ROMA" : "XANDER · DEV", 512, 150, {
+  text(ctx, t.roman ? `${initials(true)} · ROMA` : "XANDER · DEV", 512, 150, {
     font: font(t, "label", t.roman ? 76 : 70), color: t.strapText, align: "center", spacing: t.roman ? 10 : 6,
   });
 

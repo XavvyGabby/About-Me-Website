@@ -1,7 +1,8 @@
 // Everything personal lives here. Empty strings are TODOs: the UI hides
 // links that aren't set yet and shows a visible TODO marker for missing copy.
 export const site = {
-  name: "Xander Salamat",
+  name: "Xander Gabriel Salamat",
+  initials: "XGS",
   role: "Aspiring Full-Stack Developer",
   location: "Auckland, NZ", // TODO (Xander): confirm
   year: 2026,
@@ -21,3 +22,6 @@ export const site = {
     provider: "Techtorium NZIIT",
   },
 };
+
+// "XGS", or "X·G·S" in Roman mode (badge logo, card back, Roman strap).
+export const initials = (roman) => (roman ? site.initials.split("").join("·") : site.initials);

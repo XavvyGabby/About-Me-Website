@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { useTheme } from "../hooks/useTheme.js";
-import { site } from "../data/site.js";
+import { initials, site } from "../data/site.js";
 import { toRoman } from "../utils/roman.js";
 
 const Badge3D = lazy(() => import("./Badge3D.jsx"));
@@ -10,7 +10,7 @@ const Badge3D = lazy(() => import("./Badge3D.jsx"));
 // and while the 3D badge loads. Decorative: the name and role are real text in the hero.
 function StaticBadge() {
   const { roman } = useTheme();
-  const strapText = roman ? "X·S · ROMA · " : "XANDER · DEV · ";
+  const strapText = roman ? `${initials(true)} · ROMA · ` : "XANDER · DEV · ";
 
   return (
     <div className="badge" aria-hidden="true">
@@ -21,7 +21,7 @@ function StaticBadge() {
       <div className="badge-card">
         <div className="badge-band" />
         <div className="badge-head">
-          <span className="badge-logo">{roman ? "X·S" : "XS"}</span>
+          <span className="badge-logo">{initials(roman)}</span>
           <span className="badge-tag">{roman ? "CIVIS · DEV" : "DEVELOPER"}</span>
         </div>
         <div className="badge-photo">{site.portrait ? <img src={site.portrait} alt="" /> : <span>Photo</span>}</div>
