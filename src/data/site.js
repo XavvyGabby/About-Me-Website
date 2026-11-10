@@ -15,7 +15,7 @@ export const site = {
 
   formspreeId: "", // TODO (Xander): create the Formspree form and paste its ID
   cv: "", // Added later, e.g. "Xander-Salamat-CV.pdf" (file goes in public/)
-  portrait: "badge/portrait.jpg", // TODO (Xander): placeholder (third-party art); swap for a real photo before publishing
+  portrait: "badge/portrait.jpg", // 600x800; full-size original in media-originals/
 
   diploma: {
     title: "NZ Diploma in Software Development (Level 6)",
