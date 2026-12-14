@@ -50,6 +50,23 @@ export default function Footer() {
           </ul>
         </div>
 
+        <p className="credits">
+          3D helmet:{" "}
+          <a href="https://sketchfab.com/3d-models/roman-helmet-99e1cefeab6c4c6d8131af6a3060dbe9" {...ext}>
+            “Roman Helmet”
+          </a>{" "}
+          by{" "}
+          <a href="https://sketchfab.com/vojtechrucker" {...ext}>
+            vojtechrucker
+          </a>
+          ,{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/" {...ext}>
+            CC BY 4.0
+          </a>
+          {" "}
+          (simplified and drawn as line art). Map data: Natural Earth.
+        </p>
+
         {/* Credits are for the Roman theme's photos, so they only show with it. */}
         <RomanOnly as="p" className="credits">
           Image credits:{" "}

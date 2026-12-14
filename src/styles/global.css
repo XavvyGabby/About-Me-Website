@@ -1180,11 +1180,127 @@ section[id] {
 }
 
 .shelf-hint {
+  position: absolute;
+  right: 0;
+  bottom: 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-bottom: 16px;
   color: var(--muted);
+  text-align: right;
+}
+
+/* Hover preview: screenshots floating in 3D, leaning toward the mouse (--mx/--my, -0.5..0.5). */
+.shelf-stage {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  min-height: 420px;
+  perspective: 1200px;
+}
+
+.peek-card {
+  --ry: 0deg;
+  --rx: 8deg;
+  --z: 0px;
+  position: absolute;
+  width: 38%;
+  margin: 0;
+  padding: 8px;
+  border: 2px solid var(--text);
+  background: var(--surface);
+  box-shadow: 8px 8px 0 var(--rule-soft);
+  transform: translateZ(var(--z)) rotateY(calc(var(--ry) + var(--mx, 0) * 18deg))
+    rotateX(calc(var(--rx) - var(--my, 0) * 14deg));
+  transition: transform 200ms ease-out;
+  animation: peek-in 320ms ease-out both, peek-drift 4s ease-in-out infinite alternate;
+}
+
+.peek-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+}
+
+.peek-card figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 2px 0;
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.peek-card figcaption span:last-child {
+  color: var(--accent-text);
+}
+
+.peek-0 {
+  z-index: 2;
+  top: 0;
+  left: 18%;
+  width: 50%;
+  --ry: -10deg;
+  --rx: 10deg;
+  --z: 40px;
+  box-shadow: 10px 10px 0 var(--accent);
+}
+
+.peek-1 {
+  top: 40%;
+  left: 0;
+  --ry: 28deg;
+  --z: -80px;
+  animation-delay: 60ms, -1.3s;
+}
+
+.peek-2 {
+  top: 44%;
+  right: 6%;
+  --ry: -26deg;
+  --z: -60px;
+  animation-delay: 120ms, -2.6s;
+}
+
+/* Phone screenshots stay portrait. */
+.peek-card.is-phone {
+  width: 19%;
+}
+
+.peek-card.is-phone img {
+  aspect-ratio: 9 / 19.5;
+}
+
+.peek-0.is-phone {
+  left: 36%;
+  width: 23%;
+}
+
+.peek-1.is-phone {
+  top: 12%;
+  left: 12%;
+}
+
+.peek-2.is-phone {
+  top: 16%;
+  right: 16%;
+}
+
+@keyframes peek-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes peek-drift {
+  to {
+    translate: 0 -8px;
+  }
 }
 
 /* The window is always black with paper pages, in both modes. */
@@ -1238,7 +1354,7 @@ html:has(.book[open]) {
   padding: 0 18px;
 }
 
-.book-path span {
+.book-path > span:first-child {
   color: var(--accent);
 }
 
@@ -1657,6 +1773,95 @@ html:has(.book[open]) {
   line-height: 1.7;
 }
 
+/* ============ 3D accents: About globe + Experience galea ============ */
+.globe-panel,
+.galea-panel {
+  position: relative;
+  border: 1px solid var(--rule-soft);
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.globe-panel {
+  aspect-ratio: 1;
+  margin-bottom: 24px;
+}
+
+.globe-panel canvas,
+.galea-canvas canvas {
+  cursor: grab;
+}
+
+.globe-tag,
+.galea-tag {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.globe-akl {
+  top: auto;
+  right: 14px;
+  bottom: 12px;
+  left: auto;
+  color: var(--text);
+}
+
+.globe-akl b,
+.galea-rot {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.galea-panel {
+  position: sticky;
+  top: 96px;
+  width: 400px;
+  padding: 0 14px 14px;
+}
+
+.galea-rot {
+  right: 14px;
+  left: auto;
+}
+
+.galea-canvas {
+  height: 400px;
+  margin: 0 -14px;
+}
+
+.galea-canvas canvas {
+  cursor: default;
+}
+
+.galea-years {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+
+.galea-years span:last-child {
+  color: var(--accent-text);
+}
+
+.galea-bar {
+  height: 4px;
+  background: var(--rule-soft);
+}
+
+.galea-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+}
+
 /* ============ Responsive ============ */
 @media (max-width: 960px) {
   .hero-grid {
@@ -1712,6 +1917,10 @@ html:has(.book[open]) {
   .skill-group:nth-child(odd) {
     padding-left: 0;
     border-left: 0;
+  }
+
+  .galea-panel {
+    display: none;
   }
 
   .about-grid,

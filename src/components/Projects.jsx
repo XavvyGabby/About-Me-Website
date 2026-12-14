@@ -6,6 +6,7 @@ import Scene from "./Scene.jsx";
 import { Stagger, StaggerItem } from "./Reveal.jsx";
 import SectionHeading from "./SectionHeading.jsx";
 import RomanFigure from "./RomanFigure.jsx";
+import Scramble from "./Scramble.jsx";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" };
 const pad = (n) => String(n).padStart(2, "0");
@@ -164,6 +165,7 @@ const SPINE_HEIGHTS = [316, 300, 292, 326, 306];
 function Shelf() {
   const dialogRef = useRef(null);
   const [openIdx, setOpenIdx] = useState(null);
+  const [peekIdx, setPeekIdx] = useState(null); // hovered or focused spine
   const n = projects.length;
 
   useEffect(() => {
@@ -178,8 +180,18 @@ function Shelf() {
   const prev = p && projects[(openIdx - 1 + n) % n];
   const next = p && projects[(openIdx + 1) % n];
 
+  // Up to three screenshots of the hovered book float beside the shelf and lean toward the mouse.
+  const peek = peekIdx === null ? null : projects[peekIdx];
+  const peekPhone = Boolean(peek?.screens?.length);
+  const peekShots = (peekPhone ? peek.screens : (peek?.shots ?? [])).slice(0, 3);
+  const tilt = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    e.currentTarget.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  };
+
   return (
-    <div className="shelf">
+    <div className="shelf" onPointerMove={tilt} onPointerLeave={() => setPeekIdx(null)}>
       <ol className="shelf-books" aria-label="Projects">
         {projects.map((b, i) => (
           <li key={b.id}>
@@ -189,6 +201,9 @@ function Shelf() {
               aria-pressed={i === openIdx}
               style={{ height: SPINE_HEIGHTS[i % SPINE_HEIGHTS.length] }}
               onClick={() => setOpenIdx(i)}
+              onPointerEnter={() => setPeekIdx(i)}
+              onFocus={() => setPeekIdx(i)}
+              onBlur={() => setPeekIdx(null)}
             >
               <span className="spine-num">{pad(i + 1)}</span>
               <span className="spine-title">{b.title}</span>
@@ -197,9 +212,27 @@ function Shelf() {
           </li>
         ))}
       </ol>
-      <div className="shelf-hint kicker">
-        <p>■ Click a book to open its case file</p>
-        <p>■ ← → turn the page · Esc closes</p>
+      <div className="shelf-stage" aria-hidden="true">
+        {peekShots.map((s, i) => (
+          <figure key={`${peek.id}-${i}`} className={`peek-card peek-${i}${peekPhone ? " is-phone" : ""}`}>
+            <img src={s.src} alt="" decoding="async" />
+            {i === 0 && (
+              <figcaption>
+                <span>
+                  No. {pad(peekIdx + 1)} — {peek.title}
+                </span>
+                <span>Click to open ↗</span>
+              </figcaption>
+            )}
+          </figure>
+        ))}
+        {peekShots.length === 0 && (
+          <div className="shelf-hint kicker">
+            <p>■ Hover a book to preview it</p>
+            <p>■ Click to open its case file</p>
+            <p>■ ← → turn the page · Esc closes</p>
+          </div>
+        )}
       </div>
 
       <dialog
@@ -217,7 +250,7 @@ function Shelf() {
           <div className="book-window">
             <div className="book-bar">
               <span className="book-path">
-                <span aria-hidden="true">■</span> Vol. 02 // No. {num} // {p.title}.case
+                <span aria-hidden="true">■</span> <Scramble text={`Vol. 02 // No. ${num} // ${p.title}.case`} />
               </span>
               <span className="book-count">
                 {num} / {pad(n)}

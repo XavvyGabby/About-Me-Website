@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { lazy, Suspense, useRef, useState } from "react";
+import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useTheme } from "../hooks/useTheme.js";
 import { experience } from "../data/experience.js";
 import { romanArt } from "../data/credits.js";
@@ -9,9 +9,44 @@ import SectionHeading from "./SectionHeading.jsx";
 import RomanFigure from "./RomanFigure.jsx";
 import { Stagger, StaggerItem } from "./Reveal.jsx";
 import Todo from "./Todo.jsx";
+import { Fallback3D, useCan3D } from "./three-support.jsx";
+
+const Galea = lazy(() => import("./Galea.jsx"));
+
+// Desktop only: a wireframe galea (Roman helmet) that turns as the timeline scrolls.
+function GaleaPanel({ progress, dark }) {
+  const ref = useRef(null);
+  const readout = useRef(null);
+  const inView = useInView(ref, { margin: "200px 0px" });
+  return (
+    <aside ref={ref} className="galea-panel" aria-hidden="true">
+      <span className="galea-tag">Obj // Galea</span>
+      <span className="galea-tag galea-rot" ref={readout}>
+        Rot Y −30°
+      </span>
+      <div className="galea-canvas">
+        <Fallback3D>
+          <Suspense fallback={null}>
+            <Galea progress={progress} dark={dark} active={inView} readout={readout} />
+          </Suspense>
+        </Fallback3D>
+      </div>
+      <div className="galea-years">
+        <span>2023</span>
+        <span>2024</span>
+        <span>2025</span>
+        <span>2026</span>
+      </div>
+      <div className="galea-bar">
+        <motion.span style={{ scaleX: progress }} />
+      </div>
+    </aside>
+  );
+}
 
 export default function Experience({ direction }) {
-  const { roman } = useTheme();
+  const { roman, dark } = useTheme();
+  const can3D = useCan3D();
   const reduceMotion = useReducedMotion();
   const timelineRef = useRef(null);
   // The gold line draws from the first entry to the last as the timeline scrolls through the view.
@@ -54,6 +89,7 @@ export default function Experience({ direction }) {
             ))}
           </Stagger>
           <RomanFigure art={romanArt.trajan} width={220} className="trajan-figure" />
+          {can3D && !roman && <GaleaPanel progress={scrollYProgress} dark={dark} />}
         </div>
       </div>
     </Scene>

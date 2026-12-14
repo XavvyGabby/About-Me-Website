@@ -1,5 +1,5 @@
-import { Component, lazy, Suspense, useEffect, useState } from "react";
-import { useReducedMotion } from "motion/react";
+import { lazy, Suspense } from "react";
+import { Fallback3D, useCan3D } from "./three-support.jsx";
 import { useTheme } from "../hooks/useTheme.js";
 import { initials, site } from "../data/site.js";
 import { toRoman } from "../utils/roman.js";
@@ -34,50 +34,6 @@ function StaticBadge() {
       </div>
     </div>
   );
-}
-
-function hasWebGL() {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
-// 3D only on large screens with a mouse (touch dragging would fight page scrolling), and
-// only after the page is idle so the 3D bundle never delays first paint.
-function useCan3D() {
-  const reduceMotion = useReducedMotion();
-  const [capable, setCapable] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 961px) and (hover: hover) and (pointer: fine)");
-    const update = () => setCapable(mq.matches && hasWebGL());
-    const start = () => {
-      update();
-      mq.addEventListener("change", update);
-    };
-    const idle = window.requestIdleCallback
-      ? window.requestIdleCallback(start, { timeout: 1500 })
-      : window.setTimeout(start, 300);
-    return () => {
-      (window.cancelIdleCallback ?? window.clearTimeout)(idle);
-      mq.removeEventListener("change", update);
-    };
-  }, []);
-
-  return capable && !reduceMotion;
-}
-
-class Fallback3D extends Component {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
 }
 
 export default function Badge() {

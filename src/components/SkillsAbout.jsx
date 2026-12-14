@@ -1,4 +1,7 @@
+import { lazy, Suspense, useRef, useState } from "react";
+import { useInView } from "motion/react";
 import { skills } from "../data/skills.js";
+import { useTheme } from "../hooks/useTheme.js";
 import { site } from "../data/site.js";
 import { romanArt } from "../data/credits.js";
 import Scene from "./Scene.jsx";
@@ -6,6 +9,34 @@ import { Stagger, StaggerItem } from "./Reveal.jsx";
 import SectionHeading from "./SectionHeading.jsx";
 import RomanFigure from "./RomanFigure.jsx";
 import { BriefcaseIcon, GradCapIcon, MapPinIcon } from "./Icons.jsx";
+import { Fallback3D, hasWebGL, useCan3D } from "./three-support.jsx";
+
+const Globe = lazy(() => import("./Globe.jsx"));
+
+// Wireframe globe above the info card. Spins and drags on desktop; a still globe on touch screens
+// and with reduced motion; left out without WebGL or in the Roman theme.
+function GlobePanel() {
+  const { dark, roman } = useTheme();
+  const interactive = useCan3D();
+  const [webgl] = useState(hasWebGL); // checked up front so the panel (and its ref) exists on first render
+  const ref = useRef(null);
+  const seen = useInView(ref, { once: true, margin: "200px 0px" }); // mount once, then keep it
+  const inView = useInView(ref, { margin: "200px 0px" });
+  if (!webgl || roman) return null;
+  return (
+    <div ref={ref} className="globe-panel" aria-hidden="true">
+      <span className="globe-tag">{interactive ? "Drag to rotate" : "Auckland, NZ"}</span>
+      <span className="globe-tag globe-akl">
+        <b>AKL</b> 36.8485° S · 174.7633° E
+      </span>
+      <Fallback3D>
+        <Suspense fallback={null}>
+          {seen && <Globe dark={dark} interactive={interactive} active={inView} />}
+        </Suspense>
+      </Fallback3D>
+    </div>
+  );
+}
 
 const caesarCaption = (
   <>
@@ -65,6 +96,7 @@ function About() {
         </div>
         <aside className="about-side">
           <RomanFigure art={romanArt.caesar} width={250} caption={caesarCaption} className="caesar-figure" />
+          <GlobePanel />
           <ul className="info-card card">
             <li>
               <MapPinIcon />

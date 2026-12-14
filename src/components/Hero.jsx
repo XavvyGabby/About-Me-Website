@@ -1,6 +1,7 @@
 import { site } from "../data/site.js";
 import Scene from "./Scene.jsx";
 import { Stagger, StaggerItem } from "./Reveal.jsx";
+import Scramble from "./Scramble.jsx";
 import { Magnetic } from "./Hover.jsx";
 import Badge from "./Badge.jsx";
 
@@ -28,9 +29,9 @@ export default function Hero({ direction }) {
             </StaggerItem>
             {/* Trailing spaces keep the words apart for screen readers; each line is display: block. */}
             <h1 id="hero-title" className="hero-name">
-              <StaggerItem as="span" className="name-1">{first} </StaggerItem>
-              <StaggerItem as="span" className="name-2">{middle} </StaggerItem>
-              <StaggerItem as="span" className="name-3">{last}</StaggerItem>
+              <StaggerItem as="span" className="name-1"><Scramble text={first} once duration={900} /> </StaggerItem>
+              <StaggerItem as="span" className="name-2"><Scramble text={middle} once duration={900} /> </StaggerItem>
+              <StaggerItem as="span" className="name-3"><Scramble text={last} once duration={900} /></StaggerItem>
             </h1>
           </Stagger>
           <div className="hero-badge">
