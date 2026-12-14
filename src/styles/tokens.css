@@ -1,75 +1,72 @@
 /* Theme tokens. Two independent attributes on <html>: data-mode="light|dark" and data-roman="true|false".
-   Colours are final and contrast-checked (see PORTFOLIO_PLAN §4). Don't lighten --muted / --accent-text. */
+   Default theme: Swiss Cyber-Brutalism. Dark is the default mode; light is the paper version.
+   Contrast-checked: text/muted/accent-text all pass WCAG AA on --bg. Don't lighten --accent-text. */
 
-/* ---------- Light (default) ---------- */
+/* ---------- Cyber light (paper) ---------- */
 :root {
-  --bg: #FAF8F2;
+  --bg: #F2F1EC;
   --surface: #FFFFFF;
-  --surface-2: #F1EDE2;
-  --border: #E6E0CF;
-  --text: #1F1D1A;
-  --muted: #4A463F;
-  --accent: #D4AF37;
-  --accent-text: #735A12;
-  --btn-bg: #D4AF37;
-  --btn-text: #1F1D1A;
-  --tag-bg: #F6F0DC;
-  --tag-text: #6E5715;
-  --ornament: #D4AF37;
-  --shadow: 0 1px 2px rgba(31, 29, 26, .05), 0 8px 24px rgba(31, 29, 26, .06);
-  --danger: #A12622;
+  --surface-2: #E6E4DC;
+  --border: #0B0B0B;
+  --rule-soft: rgba(11, 11, 11, 0.3);
+  --text: #0B0B0B;
+  --muted: #3E3D39;
+  --accent: #FF3D00;       /* fills, chips, shadows */
+  --accent-text: #C42B00;  /* red text on paper (5:1) */
+  --on-accent: #000000;
+  --btn-bg: #0B0B0B;
+  --btn-text: #F2F1EC;
+  --tag-bg: transparent;
+  --tag-text: #0B0B0B;
+  --ornament: #FF3D00;
+  --shadow: none;
+  --hard-shadow: 6px 6px 0 var(--accent);
+  --danger: #B3261E;
 
-  /* Badge (lanyard card) */
-  --badge-card: #FFFFFF;
-  --badge-band: #D4AF37;
-  --badge-strap: #D4AF37;
-  --badge-strap-edge: #B8962E;
-  --badge-strap-text: #1F1D1A;
+  /* Badge (static card) */
+  --badge-card: #F7F6F1;
+  --badge-strap: #FF3D00;
+  --badge-strap-text: #0B0B0B;
 
   /* Typography */
-  --font-display: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Anybody", "Arial Black", system-ui, sans-serif;
+  --font-body: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-label: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
   --font-tag: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --font-serif: "Instrument Serif", Georgia, serif;
   --body-size: 17px;
-  --h1-size: 76px;
-  --h1-tracking: -1.5px;
-  --heading-tracking: -0.5px;
-  --label-tracking: 0.5px;
-  --label-size: 13px;
-  --tag-size: 13px;
+  --heading-tracking: 0.5px;
+  --label-tracking: 2px;
+  --label-size: 12px;
+  --tag-size: 12px;
 
-  /* Shape */
-  --r-control: 10px;
-  --r-card: 16px;
-  --r-inner: 10px;
-  --r-pill: 999px;
-  --r-photo: 16px;
-  --r-badge: 18px;
+  /* Shape: brutalist, square everything */
+  --r-control: 0;
+  --r-card: 0;
+  --r-inner: 0;
+  --r-pill: 0;
+  --r-photo: 0;
+  --r-badge: 0;
 
   color-scheme: light;
 }
 
-/* ---------- Dark ---------- */
+/* ---------- Cyber dark (default) ---------- */
 :root[data-mode="dark"] {
-  --bg: #100E0B;
-  --surface: #1B1A18;
-  --surface-2: #26241F;
-  --border: #2F2C25;
-  --text: #F2EFE8;
-  --muted: #A9A396;
-  --accent: #D4AF37;
-  --accent-text: #E0BF4F;
-  --btn-bg: #D4AF37;
-  --btn-text: #121212;
-  --tag-bg: #2A2517;
-  --tag-text: #E6C765;
-  --ornament: #D4AF37;
-  --shadow: none;
-  --danger: #F08A7E;
+  --bg: #0B0B0B;
+  --surface: #141414;
+  --surface-2: #1E1E1E;
+  --border: #F2F1EC;
+  --rule-soft: rgba(242, 241, 236, 0.35);
+  --text: #F2F1EC;
+  --muted: #B8B6AE;
+  --accent-text: #FF5A26;  /* 6:1 on black */
+  --btn-bg: #F2F1EC;
+  --btn-text: #0B0B0B;
+  --tag-text: #F2F1EC;
+  --danger: #FF8A75;
 
-  --badge-card: #1B1A18;
-  --badge-strap-text: #121212;
+  --badge-card: #161616;
 
   color-scheme: dark;
 }

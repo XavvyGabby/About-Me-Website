@@ -5,6 +5,7 @@ import { credits } from "../data/credits.js";
 import { toRoman } from "../utils/roman.js";
 import RomanOnly from "./RomanOnly.jsx";
 import Meander from "./Meander.jsx";
+import Logo from "./Logo.jsx";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" };
 
@@ -21,6 +22,7 @@ export default function Footer() {
           <em lang="la">"Roma non uno die aedificata est"</em> — and neither was this site.
         </RomanOnly>
 
+        <Logo variant="outline" className="footer-mark" />
         <div className="footer-row">
           <p>
             Designed &amp; built by {site.name} · © {roman ? toRoman(site.year) : site.year}
@@ -48,7 +50,8 @@ export default function Footer() {
           </ul>
         </div>
 
-        <p className="credits">
+        {/* Credits are for the Roman theme's photos, so they only show with it. */}
+        <RomanOnly as="p" className="credits">
           Image credits:{" "}
           {credits.map((c, i) => (
             <Fragment key={c.label}>
@@ -68,7 +71,7 @@ export default function Footer() {
             CC BY-SA 4.0
           </a>
           .
-        </p>
+        </RomanOnly>
       </div>
     </footer>
   );

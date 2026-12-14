@@ -3,6 +3,7 @@ import { useReducedMotion } from "motion/react";
 import { useTheme } from "../hooks/useTheme.js";
 import { initials, site } from "../data/site.js";
 import { toRoman } from "../utils/roman.js";
+import Logo from "./Logo.jsx";
 
 const Badge3D = lazy(() => import("./Badge3D.jsx"));
 
@@ -10,28 +11,26 @@ const Badge3D = lazy(() => import("./Badge3D.jsx"));
 // and while the 3D badge loads. Decorative: the name and role are real text in the hero.
 function StaticBadge() {
   const { roman } = useTheme();
-  const strapText = roman ? `${initials(true)} · ROMA · ` : "XANDER · DEV · ";
 
   return (
     <div className="badge" aria-hidden="true">
       <div className="badge-strap">
-        <span>{strapText.repeat(4)}</span>
+        <span>{"XANDER · DEV ■ ".repeat(4)}</span>
       </div>
-      <div className="badge-clip" />
       <div className="badge-card">
-        <div className="badge-band" />
         <div className="badge-head">
-          <span className="badge-logo">{initials(roman)}</span>
-          <span className="badge-tag">{roman ? "CIVIS · DEV" : "DEVELOPER"}</span>
+          {roman ? <span>{initials(true)}</span> : <Logo className="badge-logo" />}
+          <span className="badge-chip">DEV</span>
         </div>
         <div className="badge-photo">{site.portrait ? <img src={site.portrait} alt="" /> : <span>Photo</span>}</div>
-        <p className="badge-name">{site.name}</p>
-        <p className="badge-role">{site.role}</p>
-        <div className="badge-meta">
-          <span>{site.location.toUpperCase()}</span>
-          <span>ID · {roman ? toRoman(site.year) : site.year}</span>
+        <div className="badge-body">
+          <p className="badge-name">{site.name}</p>
+          <div className="badge-meta">
+            <span>{site.location}</span>
+            <span>ID · {roman ? toRoman(site.year) : site.year}</span>
+          </div>
+          <div className="badge-barcode" />
         </div>
-        <div className="badge-barcode" />
       </div>
     </div>
   );

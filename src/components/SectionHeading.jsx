@@ -1,20 +1,20 @@
-import { useTheme } from "../hooks/useTheme.js";
-import { toRoman } from "../utils/roman.js";
 import RomanOnly from "./RomanOnly.jsx";
 
-// "01. Projects" normally; "I. Projects" + italic Latin subtitle in Roman mode.
-export default function SectionHeading({ id, number, title, latin }) {
-  const { roman } = useTheme();
+// "01 — SELECTED WORK" kicker over a wide display title, ruled underneath. `children` sit on the
+// right of the rule (counts, controls).
+export default function SectionHeading({ id, number, kicker, title, latin, children }) {
   return (
     <header className="section-heading">
-      <h2 id={id}>
-        <span className="section-num">{roman ? `${toRoman(number)}.` : `${String(number).padStart(2, "0")}.`}</span>{" "}
-        {title}
-      </h2>
-      <RomanOnly as="p" className="section-latin" lang="la">
-        {latin}
-      </RomanOnly>
-      <span className="section-rule" aria-hidden="true" />
+      <div className="section-heading-main">
+        <p className="kicker">
+          {String(number).padStart(2, "0")} — {kicker}
+        </p>
+        <h2 id={id}>{title}</h2>
+        <RomanOnly as="p" className="section-latin" lang="la">
+          {latin}
+        </RomanOnly>
+      </div>
+      {children && <div className="section-heading-side">{children}</div>}
     </header>
   );
 }

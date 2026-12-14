@@ -1,37 +1,26 @@
-import { initials, site } from "../../data/site.js";
-import { toRoman } from "../../utils/roman.js";
+import { site } from "../../data/site.js";
+import { LOGOS } from "../Logo.jsx";
 
-// Draws the ID card (front + back) and the strap texture for each theme (PORTFOLIO_PLAN §8)
-// onto canvases, so the 3D badge matches the static badge without exported image files.
+// Draws the ID card (front + back) and the strap texture for each colour mode onto canvases, so
+// the 3D badge matches the static badge without exported image files.
 // Colours mirror src/styles/tokens.css — keep them in sync.
+// ponytail: Roman textures were dropped with the Cyber rollout; add romanLight/romanDark back here
+// when the Roman theme is rebuilt.
+const ACCENT = "#FF3D00";
 const THEMES = {
-  // Light themes: warm off-white (pure white blew out under the 3D lights and vanished into the
-  // cream page) plus a gold inner `frame` so the card's outline reads against the background.
-  light: {
-    roman: false, card: "#F3EEE3", band: "#D4AF37", strap: "#D4AF37", strapEdge: "#B8962E", strapText: "#1F1D1A",
-    text: "#1F1D1A", muted: "#4A463F", accent: "#735A12", photo: "#E6DFCF", line: "#D6CDB6", frame: "#B8962E",
-  },
-  dark: {
-    roman: false, card: "#1B1A18", band: "#D4AF37", strap: "#D4AF37", strapEdge: "#B8962E", strapText: "#121212",
-    text: "#F2EFE8", muted: "#A9A396", accent: "#E0BF4F", photo: "#26241F", line: "#2F2C25",
-  },
-  romanLight: {
-    roman: true, card: "#F1EADB", band: "#7A1F1F", strap: "#7A1F1F", strapEdge: "#B08D2E", strapText: "#F1D48A",
-    text: "#2A2320", muted: "#4C433B", accent: "#7A1F1F", photo: "#E2D7C0", line: "#CFC1A3", frame: "#B08D2E",
-  },
-  romanDark: {
-    roman: true, card: "#211915", band: "#A8322D", strap: "#A8322D", strapEdge: "#C9A24A", strapText: "#F1D48A",
-    text: "#F1E9DA", muted: "#B5A895", accent: "#D9A441", photo: "#2C221C", line: "#3B2F27",
-  },
+  dark: { card: "#161616", ink: "#F2F1EC", inkText: "#0B0B0B", muted: "#B8B6AE", photo: "#222222" },
+  // Off-white (pure white blows out under the 3D lights); the black border keeps it readable on paper.
+  light: { card: "#F7F6F1", ink: "#0B0B0B", inkText: "#F2F1EC", muted: "#3E3D39", photo: "#E2E0D8" },
 };
 
-export const themeKey = (dark, roman) => (roman ? (dark ? "romanDark" : "romanLight") : dark ? "dark" : "light");
+export const themeKey = (dark) => (dark ? "dark" : "light");
 
-const FONTS = {
-  normal: { display: "700 SIZEpx Montserrat", body: "500 SIZEpx Montserrat", label: "500 SIZEpx 'JetBrains Mono'" },
-  roman: { display: "700 SIZEpx Cinzel", body: "400 SIZEpx 'EB Garamond'", label: "600 SIZEpx Cinzel" },
-};
-const font = (t, kind, size) => FONTS[t.roman ? "roman" : "normal"][kind].replace("SIZE", size);
+// Canvas can't set font-variation-settings, but fontStretch picks Anybody's width axis
+// (condensed = 75%, expanded = 125%, extra-expanded = 150%).
+const DISPLAY = "900 SIZEpx Anybody, 'Arial Black', sans-serif";
+const MONO = "700 SIZEpx 'JetBrains Mono', Consolas, monospace";
+const MONO_REG = "500 SIZEpx 'JetBrains Mono', Consolas, monospace";
+const sized = (f, size) => f.replace("SIZE", size);
 
 // Card face = 840x1270 px of the model's texture atlas, but the physical card is wider
 // (0.716 vs 0.661 aspect). Design on a 910-wide logical canvas and squash it into 840px
@@ -39,7 +28,8 @@ const font = (t, kind, size) => FONTS[t.roman ? "roman" : "normal"][kind].replac
 const FACE_W = 840;
 const FACE_H = 1270;
 const LW = 910;
-const PAD = 70;
+const PAD = 64;
+const BORDER = 14;
 
 function faceCanvas() {
   const canvas = document.createElement("canvas");
@@ -51,8 +41,9 @@ function faceCanvas() {
 }
 
 // With `maxWidth`, long text steps its font size down until it fits (instead of fillText's squash).
-function text(ctx, str, x, y, { font: f, color, align = "left", spacing = 0, maxWidth }) {
+function text(ctx, str, x, y, { font: f, color, align = "left", spacing = 0, stretch = "normal", maxWidth }) {
   ctx.font = f;
+  if ("fontStretch" in ctx) ctx.fontStretch = stretch;
   ctx.fillStyle = color;
   ctx.textAlign = align;
   ctx.textBaseline = "alphabetic";
@@ -63,138 +54,140 @@ function text(ctx, str, x, y, { font: f, color, align = "left", spacing = 0, max
   }
   ctx.fillText(str, x, y);
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  if ("fontStretch" in ctx) ctx.fontStretch = "normal";
 }
 
-function photoPath(ctx, t, x, y, w, h) {
-  ctx.beginPath();
-  if (t.roman) {
-    // Roman arch: semicircular top, softly rounded bottom corners.
-    const r = w / 2;
-    ctx.moveTo(x, y + r);
-    ctx.arc(x + r, y + r, r, Math.PI, 0);
-    ctx.lineTo(x + w, y + h - 16);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - 16, y + h);
-    ctx.lineTo(x + 16, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - 16);
-    ctx.closePath();
-  } else {
-    ctx.roundRect(x, y, w, h, 40);
-  }
-}
-
-function drawFront(t, portrait) {
-  const { canvas, ctx } = faceCanvas();
-  const center = LW / 2;
-
-  ctx.fillStyle = t.card;
-  ctx.fillRect(0, 0, LW, FACE_H);
-  // Top band (the model's metal clip sits over this area).
-  ctx.fillStyle = t.band;
-  ctx.fillRect(0, 0, LW, 130);
-  if (t.frame) {
-    // Inset so the model's rounded corners don't clip it.
-    ctx.strokeStyle = t.frame;
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.roundRect(24, 24, LW - 48, FACE_H - 48, 36);
-    ctx.stroke();
-  }
-
-  text(ctx, initials(t.roman), PAD, 232, { font: font(t, "display", 64), color: t.text, spacing: t.roman ? 4 : 0 });
-  text(ctx, t.roman ? "CIVIS · DEV" : "DEVELOPER", LW - PAD, 224, {
-    font: font(t, "label", 30), color: t.accent, align: "right", spacing: 6,
-  });
-
-  const pw = 440;
-  const ph = 550;
-  const px = center - pw / 2;
-  const py = 280;
-  photoPath(ctx, t, px, py, pw, ph);
-  ctx.fillStyle = t.photo;
-  ctx.fill();
-  if (portrait) {
-    ctx.save();
-    ctx.clip();
-    const scale = Math.max(pw / portrait.width, ph / portrait.height);
-    const dw = portrait.width * scale;
-    const dh = portrait.height * scale;
-    ctx.drawImage(portrait, center - dw / 2, py + (ph - dh) / 2, dw, dh);
-    ctx.restore();
-  } else {
-    ctx.setLineDash([10, 8]);
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = t.muted;
-    ctx.globalAlpha = 0.5;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    ctx.setLineDash([]);
-    text(ctx, t.roman ? "PHOTO" : "Photo", center, py + ph / 2 + 12, { font: font(t, "label", 32), color: t.muted, align: "center" });
-  }
-
-  text(ctx, site.name, center, 936, { font: font(t, "display", t.roman ? 62 : 68), color: t.text, align: "center", maxWidth: LW - PAD * 2 });
-  text(ctx, site.role, center, 1000, { font: font(t, "body", t.roman ? 44 : 38), color: t.muted, align: "center", maxWidth: LW - PAD * 2 });
-
-  ctx.fillStyle = t.line;
-  ctx.fillRect(PAD, 1048, LW - PAD * 2, 3);
-
-  const meta = { font: font(t, "label", 28), color: t.muted, spacing: 4 };
-  text(ctx, site.location.toUpperCase(), PAD, 1104, meta);
-  text(ctx, `ID · ${t.roman ? toRoman(site.year) : site.year}`, LW - PAD, 1104, { ...meta, align: "right" });
-
-  // Decorative barcode (deterministic so it doesn't change between themes).
-  ctx.fillStyle = t.text;
-  ctx.globalAlpha = 0.85;
+function barcode(ctx, color, x0, x1, y, h) {
+  ctx.fillStyle = color;
   const bars = [3, 1, 2, 1, 1, 3, 2, 1, 1, 2, 3, 1, 2, 2, 1, 1];
-  for (let x = PAD, i = 0; x < LW - PAD; i++) {
-    const w = bars[i % bars.length] * 4;
-    if (i % 2 === 0) ctx.fillRect(x, 1136, Math.min(w, LW - PAD - x), 80);
+  for (let x = x0, i = 0; x < x1; i++) {
+    const w = bars[i % bars.length] * 5;
+    if (i % 2 === 0) ctx.fillRect(x, y, Math.min(w, x1 - x), h);
     x += w;
   }
-  ctx.globalAlpha = 1;
+}
+
+// Draws the logo `h` px tall at (x, y) in `color` (the artwork is used only for its shape).
+function drawLogo(ctx, logo, color, x, y, h) {
+  if (!logo) return;
+  const [sx, sy, sw, sh] = LOGOS.solid.box;
+  const w = (h * sw) / sh;
+  const tint = document.createElement("canvas");
+  tint.width = Math.ceil(w);
+  tint.height = Math.ceil(h);
+  const tctx = tint.getContext("2d");
+  tctx.drawImage(logo, sx, sy, sw, sh, 0, 0, w, h);
+  tctx.globalCompositeOperation = "source-in";
+  tctx.fillStyle = color;
+  tctx.fillRect(0, 0, w, h);
+  ctx.drawImage(tint, x, y);
+}
+
+function drawFront(t, portrait, logo) {
+  const { canvas, ctx } = faceCanvas();
+  const inner = LW - BORDER * 2;
+
+  ctx.fillStyle = t.ink; // the border
+  ctx.fillRect(0, 0, LW, FACE_H);
+  ctx.fillStyle = t.card;
+  ctx.fillRect(BORDER, BORDER, inner, FACE_H - BORDER * 2);
+
+  // Header bar (the model's metal clip sits over its middle): XGS left, red DEV chip right.
+  ctx.fillStyle = t.ink;
+  ctx.fillRect(0, 0, LW, 170);
+  if (logo) drawLogo(ctx, logo, t.inkText, PAD, 71, 54);
+  else text(ctx, site.initials, PAD, 118, { font: sized(MONO, 54), color: t.inkText, spacing: 4 });
+  ctx.fillStyle = ACCENT;
+  ctx.fillRect(LW - PAD - 150, 62, 150, 72);
+  text(ctx, "DEV", LW - PAD - 75, 117, { font: sized(MONO, 44), color: "#000000", align: "center", spacing: 2 });
+
+  // Photo, full width, with a rule under it.
+  const py = 170;
+  const ph = 640;
+  ctx.fillStyle = t.photo;
+  ctx.fillRect(BORDER, py, inner, ph);
+  if (portrait) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(BORDER, py, inner, ph);
+    ctx.clip();
+    // The frame is wide and short, so filling its width crops away half the photo. Instead, fit the
+    // head and shoulders (this slice of the photo's height) to the frame height, then stretch the
+    // photo's outer pixel columns sideways so its backdrop carries on to the card edges seamlessly.
+    const SLICE_TOP = 0.04;
+    const SLICE_HEIGHT = 0.84;
+    const sy = portrait.height * SLICE_TOP;
+    const sh = portrait.height * SLICE_HEIGHT;
+    const dw = (portrait.width * ph) / sh;
+    const dx = LW / 2 - dw / 2;
+    if (dw < inner) {
+      const right = dx + dw;
+      ctx.drawImage(portrait, 0, sy, 1, sh, BORDER, py, dx - BORDER + 1, ph);
+      ctx.drawImage(portrait, portrait.width - 1, sy, 1, sh, right - 1, py, LW - BORDER - right + 1, ph);
+    }
+    ctx.drawImage(portrait, 0, sy, portrait.width, sh, dx, py, dw, ph);
+    ctx.restore();
+  }
+  ctx.fillStyle = t.ink;
+  ctx.fillRect(0, py + ph, LW, BORDER);
+
+  const fit = LW - PAD * 2;
+  text(ctx, site.name.toUpperCase(), PAD, 908, { font: sized(DISPLAY, 64), color: t.ink, spacing: 1, stretch: "semi-condensed", maxWidth: fit });
+  text(ctx, site.role.toUpperCase(), PAD, 966, { font: sized(MONO_REG, 30), color: t.muted, spacing: 2, maxWidth: fit });
+
+  const meta = { font: sized(MONO_REG, 30), color: t.ink, spacing: 3 };
+  text(ctx, site.location.toUpperCase(), PAD, 1040, meta);
+  text(ctx, `ID · ${site.year}`, LW - PAD, 1040, { ...meta, align: "right" });
+
+  barcode(ctx, t.ink, PAD, LW - PAD, 1080, 110);
+  ctx.fillStyle = ACCENT;
+  ctx.fillRect(LW - PAD - 40, 1080, 40, 110);
 
   return canvas.toDataURL("image/png");
 }
 
-function drawBack(t) {
+// Signal-red back with the big logo so the flip reads instantly in either mode.
+function drawBack(logo) {
   const { canvas, ctx } = faceCanvas();
-  const center = LW / 2;
-
-  ctx.fillStyle = t.band;
-  ctx.fillRect(0, 0, LW, FACE_H);
-  ctx.strokeStyle = t.strapEdge;
-  ctx.lineWidth = 6;
-  ctx.strokeRect(PAD / 2, 160, LW - PAD, FACE_H - 160 - PAD / 2);
-
   const fit = LW - PAD * 2;
-  text(ctx, initials(t.roman), center, 700, {
-    font: font(t, "display", 240), color: t.strapText, align: "center", spacing: t.roman ? 12 : 0, maxWidth: fit,
-  });
-  text(ctx, site.name.toUpperCase(), center, 860, {
-    font: font(t, "label", 36), color: t.strapText, align: "center", spacing: 8, maxWidth: fit,
-  });
-  text(ctx, t.roman ? `ROMA · ${toRoman(site.year)}` : `PORTFOLIO · ${site.year}`, center, 920, {
-    font: font(t, "label", 28), color: t.strapText, align: "center", spacing: 6,
-  });
+
+  ctx.fillStyle = "#0B0B0B";
+  ctx.fillRect(0, 0, LW, FACE_H);
+  ctx.fillStyle = ACCENT;
+  ctx.fillRect(BORDER, BORDER, LW - BORDER * 2, FACE_H - BORDER * 2);
+
+  ctx.fillStyle = "#0B0B0B";
+  ctx.fillRect(PAD, 220, fit, 8);
+  if (logo) {
+    const h = 132;
+    const w = (h * LOGOS.solid.box[2]) / LOGOS.solid.box[3];
+    drawLogo(ctx, logo, "#0B0B0B", (LW - w) / 2, 494 - h / 2, h);
+  } else {
+    text(ctx, `${site.initials}/`, LW / 2, 660, {
+      font: sized(DISPLAY, 300), color: "#0B0B0B", align: "center", stretch: "extra-expanded", maxWidth: fit,
+    });
+  }
+  ctx.fillRect(PAD, 760, fit, 8);
+  text(ctx, site.name.toUpperCase(), PAD, 840, { font: sized(MONO, 36), color: "#0B0B0B", spacing: 4, maxWidth: fit });
+  text(ctx, `PORTFOLIO — VOL. 02 — ${site.year}`, PAD, 900, { font: sized(MONO_REG, 30), color: "#0B0B0B", spacing: 3, maxWidth: fit });
+  barcode(ctx, "#0B0B0B", PAD, LW - PAD, 1060, 110);
 
   return canvas.toDataURL("image/png");
 }
 
 // Same 1024x256 layout as the upstream lanyard.png: repeated along the band.
-function drawStrap(t) {
+function drawStrap() {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
   canvas.height = 256;
   const ctx = canvas.getContext("2d");
 
-  ctx.fillStyle = t.strap;
+  ctx.fillStyle = ACCENT;
   ctx.fillRect(0, 0, 1024, 256);
-  ctx.fillStyle = t.strapEdge;
-  ctx.fillRect(0, 0, 1024, 22);
-  ctx.fillRect(0, 234, 1024, 22);
-
-  text(ctx, t.roman ? `${initials(true)} · ROMA` : "XANDER · DEV", 512, 150, {
-    font: font(t, "label", t.roman ? 76 : 70), color: t.strapText, align: "center", spacing: t.roman ? 10 : 6,
-  });
+  ctx.fillStyle = "#0B0B0B";
+  ctx.fillRect(0, 0, 1024, 18);
+  ctx.fillRect(0, 238, 1024, 18);
+  text(ctx, "XANDER · DEV ■", 512, 152, { font: sized(MONO, 72), color: "#0B0B0B", align: "center", spacing: 6 });
 
   return canvas.toDataURL("image/png");
 }
@@ -208,20 +201,17 @@ function loadImage(src) {
   });
 }
 
-// Resolves to { light: {front, back, strap}, dark: {...}, romanLight: {...}, romanDark: {...} } (data URLs).
+// Resolves to { dark: {front, back, strap}, light: {...} } (data URLs).
 export async function createBadgeTextures() {
-  const fonts = [
-    "700 20px Montserrat", "500 20px Montserrat", "500 20px 'JetBrains Mono'",
-    "700 20px Cinzel", "600 20px Cinzel", "400 20px 'EB Garamond'",
-  ];
+  const fonts = ["900 20px Anybody", "700 20px 'JetBrains Mono'", "500 20px 'JetBrains Mono'"];
   try {
     await Promise.all(fonts.map((f) => document.fonts.load(f)));
   } catch {
     // Fonts unavailable: the canvas falls back to system fonts.
   }
-  const portrait = site.portrait ? await loadImage(site.portrait) : null;
+  const [portrait, logo] = await Promise.all([site.portrait ? loadImage(site.portrait) : null, loadImage(LOGOS.solid.src)]);
+  const back = drawBack(logo);
+  const strap = drawStrap();
 
-  return Object.fromEntries(
-    Object.entries(THEMES).map(([key, t]) => [key, { front: drawFront(t, portrait), back: drawBack(t), strap: drawStrap(t) }]),
-  );
+  return Object.fromEntries(Object.entries(THEMES).map(([key, t]) => [key, { front: drawFront(t, portrait, logo), back, strap }]));
 }

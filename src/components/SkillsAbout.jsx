@@ -17,7 +17,7 @@ const caesarCaption = (
 function Skills() {
   return (
     <section id="skills" className="skills" aria-labelledby="skills-title">
-      <SectionHeading id="skills-title" number={2} title="Skills" latin="Artes" />
+      <SectionHeading id="skills-title" number={2} kicker="Stack" title="Skills" latin="Artes" />
       <Stagger className="skills-grid" gap={0.03}>
         {skills.map(({ group, items, learning }) => (
           <div key={group} className="skill-group">
@@ -40,7 +40,7 @@ function About() {
   const { diploma } = site;
   return (
     <section id="about" className="about" aria-labelledby="about-title">
-      <SectionHeading id="about-title" number={3} title="About" latin="De me" />
+      <SectionHeading id="about-title" number={3} kicker="Profile" title="About" latin="De me" />
       <div className="about-grid">
         <div className="about-text">
           <p>

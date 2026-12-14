@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useTheme } from "../hooks/useTheme.js";
 import { site } from "../data/site.js";
 import Scene from "./Scene.jsx";
+import SectionHeading from "./SectionHeading.jsx";
 import ContactForm from "./ContactForm.jsx";
 import RomanOnly from "./RomanOnly.jsx";
 import ViaAppia from "./ViaAppia.jsx";
@@ -34,32 +34,32 @@ function CopyEmail({ email }) {
 }
 
 export default function Contact({ direction }) {
-  const { roman } = useTheme();
-
   return (
     <Scene id="contact" className="section" direction={direction} aria-labelledby="contact-title">
       <div className="container contact">
-        <p className="section-label">{roman ? "V. — SCRIBE MIHI" : "05. Contact"}</p>
-        <h2 id="contact-title">Let's work together</h2>
-        <p className="lede">
-          I'm open to internships, junior roles and collaborations. Send me a message and I'll get back to you.
-        </p>
+        <SectionHeading id="contact-title" number={5} kicker="Contact" title="Let's work together" latin="Scribe mihi" />
+        <div className="contact-layout">
+          <div className="contact-side">
+            <p className="lede">
+              I'm open to internships, junior roles and collaborations. Send me a message and I'll get back to you.
+            </p>
 
-        <ContactForm />
-
-        <p className="direct-email">
-          Or email me directly at{" "}
-          {site.email ? (
-            <>
-              <a href={`mailto:${site.email}`}>
-                <strong>{site.email}</strong>
-              </a>
-              <CopyEmail email={site.email} />
-            </>
-          ) : (
-            <Todo>contact email</Todo>
-          )}
-        </p>
+            <p className="direct-email">
+              Or email me directly at{" "}
+              {site.email ? (
+                <>
+                  <a href={`mailto:${site.email}`}>
+                    <strong>{site.email}</strong>
+                  </a>
+                  <CopyEmail email={site.email} />
+                </>
+              ) : (
+                <Todo>contact email</Todo>
+              )}
+            </p>
+          </div>
+          <ContactForm />
+        </div>
 
         <RomanOnly as="figure" className="via-appia-figure">
           <ViaAppia />

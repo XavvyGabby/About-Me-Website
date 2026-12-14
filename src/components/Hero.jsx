@@ -1,87 +1,82 @@
-import { useTheme } from "../hooks/useTheme.js";
 import { site } from "../data/site.js";
-import { romanArt } from "../data/credits.js";
 import Scene from "./Scene.jsx";
 import { Stagger, StaggerItem } from "./Reveal.jsx";
 import { Magnetic } from "./Hover.jsx";
 import Badge from "./Badge.jsx";
-import RomanFigure from "./RomanFigure.jsx";
-import { ChevronDownIcon, DownloadIcon, GitHubIcon, LinkedInIcon, MailIcon } from "./Icons.jsx";
 
-function SocialLinks() {
+const ext = { target: "_blank", rel: "noopener noreferrer" };
+
+export default function Hero({ direction }) {
+  const [first, middle, last] = site.name.split(" ");
   const links = [
-    site.github && { href: site.github, label: "GitHub", Icon: GitHubIcon, external: true },
-    site.linkedin && { href: site.linkedin, label: "LinkedIn", Icon: LinkedInIcon, external: true },
-    site.email && { href: `mailto:${site.email}`, label: "Email", Icon: MailIcon },
+    site.github && { href: site.github, label: "GitHub", external: true },
+    site.linkedin && { href: site.linkedin, label: "LinkedIn", external: true },
+    site.email && { href: `mailto:${site.email}`, label: "Email" },
   ].filter(Boolean);
 
   return (
-    <ul className="social-links">
-      {links.map(({ href, label, Icon, external }) => (
-        <li key={label}>
-          <a
-            className="icon-btn"
-            href={href}
-            aria-label={external ? `${label} (opens in new tab)` : label}
-            {...(external && { target: "_blank", rel: "noopener noreferrer" })}
-          >
-            <Icon />
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export default function Hero({ direction }) {
-  const { roman } = useTheme();
-
-  return (
     <Scene id="top" className="hero" direction={direction} aria-labelledby="hero-title">
-      <div className="container hero-grid">
-        <Stagger className="hero-copy" gap={0.12} delay={0.15} once>
-          <StaggerItem as="p" className="eyebrow">
-            {roman ? "SALVE — WELCOME, I AM" : "Hi, my name is"}
+      <div className="container">
+        <div className="hero-marks" aria-hidden="true">
+          <span>+</span>
+          <span>+</span>
+        </div>
+        <div className="hero-grid">
+          <Stagger className="hero-copy" gap={0.12} delay={0.15} once>
+            <StaggerItem as="p" className="hero-eyebrow">
+              Hi, my name is — Software dev student — AKL
+            </StaggerItem>
+            {/* Trailing spaces keep the words apart for screen readers; each line is display: block. */}
+            <h1 id="hero-title" className="hero-name">
+              <StaggerItem as="span" className="name-1">{first} </StaggerItem>
+              <StaggerItem as="span" className="name-2">{middle} </StaggerItem>
+              <StaggerItem as="span" className="name-3">{last}</StaggerItem>
+            </h1>
+          </Stagger>
+          <div className="hero-badge">
+            <Badge />
+          </div>
+        </div>
+
+        <Stagger className="hero-strip" gap={0.1} delay={0.5} once>
+          <StaggerItem className="strip-cell">
+            <p className="kicker">■ Role</p>
+            <p className="hero-role">{site.role}</p>
           </StaggerItem>
-          <StaggerItem as="h1" id="hero-title">
-            {site.name}
+          <StaggerItem className="strip-cell">
+            <p className="kicker">■ Intro</p>
+            <p className="hero-quote">“Turning ideas into working apps.”</p>
+            <p className="hero-intro">
+              I'm a software development student in Auckland who likes turning ideas into working apps, from campus
+              tools and recipe sites to a 2D roguelike. I'm looking for internships and junior roles where I can keep
+              learning.
+            </p>
           </StaggerItem>
-          <StaggerItem as="p" className="hero-role">
-            {site.role}
-          </StaggerItem>
-          <StaggerItem as="p" className="hero-intro">
-            I'm a software development student in Auckland who likes turning ideas into working apps, from campus
-            tools and recipe sites to a 2D roguelike. I'm looking for internships and junior roles where I can keep
-            learning.
-          </StaggerItem>
-          <StaggerItem className="hero-actions">
-            <Magnetic className="btn btn-solid" href="#projects">
-              View my work
+          <StaggerItem className="strip-cell">
+            <p className="kicker">■ Contact</p>
+            <Magnetic className="btn btn-solid" href="#projects" strength={0.15}>
+              View my work <span aria-hidden="true">↘</span>
             </Magnetic>
-            <Magnetic className="btn btn-outline" href="#contact">
-              Get in touch
+            <Magnetic className="btn btn-outline" href="#contact" strength={0.15}>
+              Get in touch <span aria-hidden="true">→</span>
             </Magnetic>
             {site.cv && (
-              <a className="btn btn-text" href={site.cv} target="_blank" rel="noopener noreferrer">
-                Resume <DownloadIcon size={18} />
+              <a className="btn btn-outline" href={site.cv} {...ext}>
+                Resume <span aria-hidden="true">↓</span>
               </a>
             )}
-          </StaggerItem>
-          <StaggerItem>
-            <SocialLinks />
+            <ul className="hero-links">
+              {links.map(({ href, label, external }) => (
+                <li key={label}>
+                  <a href={href} {...(external && ext)} aria-label={external ? `${label} (opens in new tab)` : undefined}>
+                    {label}↗
+                  </a>
+                </li>
+              ))}
+            </ul>
           </StaggerItem>
         </Stagger>
-        <div className="hero-badge">
-          <Badge />
-        </div>
       </div>
-
-      <RomanFigure art={romanArt.colosseum} width={582} className="hero-figure" />
-
-      <a className="scroll-hint" href="#projects">
-        <span>{roman ? "DESCENDE — SCROLL" : "Scroll to explore"}</span>
-        <ChevronDownIcon />
-      </a>
     </Scene>
   );
 }

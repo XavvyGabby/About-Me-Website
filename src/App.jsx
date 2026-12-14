@@ -1,7 +1,6 @@
 import { MotionConfig } from "motion/react";
 import { useScrollDirection } from "./hooks/useScrollDirection.js";
-import AuraBackground from "./components/AuraBackground.jsx";
-import ThemeControls from "./components/ThemeControls.jsx";
+import Masthead from "./components/Masthead.jsx";
 import RomanOnly from "./components/RomanOnly.jsx";
 import Meander from "./components/Meander.jsx";
 import Hero from "./components/Hero.jsx";
@@ -17,16 +16,15 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <AuraBackground />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <ThemeControls />
 
       <div className="page">
         <RomanOnly className="meander-top">
           <Meander />
         </RomanOnly>
+        <Masthead />
         <main id="main">
           <Hero direction={direction} />
           <Projects direction={direction} />

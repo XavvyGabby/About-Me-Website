@@ -51,7 +51,7 @@ const HINT_OFFSET = 135;
 const HINT_MIN_WIDTH = 150;
 const HINT_MAX_WIDTH = 230;
 
-function DragHint({ roman, layout }) {
+function DragHint({ layout }) {
   const room = layout.width - (layout.centreX + HINT_OFFSET) - 16;
   const beside = room >= HINT_MIN_WIDTH;
   const arrow = beside ? "←" : "↑";
@@ -65,18 +65,18 @@ function DragHint({ roman, layout }) {
           : { left: layout.centreX }
       }
     >
-      {roman ? `${arrow} TRAHE ME · DRAG ME` : `${arrow} drag me`}
-      <span>{roman ? "VERTE ME · RIGHT‑CLICK TO FLIP" : "right‑click to flip"}</span>
+      {arrow} Drag me
+      <span>Right‑click to flip</span>
     </p>
   );
 }
 
 function LanyardScene({ textures }) {
-  const { dark, roman } = useTheme();
+  const { dark } = useTheme();
   const ref = useRef(null);
   const inView = useInView(ref);
   const layout = useCanvasLayout(ref);
-  const current = textures[themeKey(dark, roman)];
+  const current = textures[themeKey(dark)];
 
   // The canvas covers the whole first screen of the hero, behind the text, so the card can be
   // dragged anywhere (and under the text) instead of being clipped to the badge column.
@@ -95,7 +95,7 @@ function LanyardScene({ textures }) {
             lanyardWidth={strapLineWidth(layout.width, layout.height)}
             active={inView}
           />
-          <DragHint roman={roman} layout={layout} />
+          <DragHint layout={layout} />
         </>
       )}
     </div>

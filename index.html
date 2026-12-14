@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en" data-mode="light" data-roman="false">
+<html lang="en" data-mode="dark" data-roman="false">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B0B0B" />
     <!-- Keeps search engines from listing the site while it's a work in progress. Remove when ready to be found. -->
     <meta name="robots" content="noindex" />
     <title>Xander Gabriel Salamat — Full-Stack Developer</title>
@@ -23,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Instrument+Serif:ital@1&family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap"
     />
 
     <!-- Apply the saved theme before React mounts so there's no flash. Keep in sync with src/hooks/useTheme.js -->
@@ -31,8 +32,8 @@
       (function () {
         try {
           var t = JSON.parse(localStorage.getItem("xs-theme")) || {};
-          document.documentElement.setAttribute("data-mode", t.dark === true ? "dark" : "light");
-          document.documentElement.setAttribute("data-roman", t.roman === true ? "true" : "false");
+          document.documentElement.setAttribute("data-mode", t.dark === false ? "light" : "dark");
+          // Roman is switched off while the Cyber theme is rolled out.
         } catch (e) {}
       })();
     </script>

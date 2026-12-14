@@ -30,7 +30,7 @@ export default function Experience({ direction }) {
   return (
     <Scene id="experience" className="section" direction={direction} aria-labelledby="experience-title">
       <div className="container">
-        <SectionHeading id="experience-title" number={4} title="Experience" latin="Cursus honorum" />
+        <SectionHeading id="experience-title" number={4} kicker="Timeline" title="Experience" latin="Cursus honorum" />
         <div className="experience-layout">
           <Stagger as="ol" ref={timelineRef} className="timeline" gap={0.12}>
             <motion.span
