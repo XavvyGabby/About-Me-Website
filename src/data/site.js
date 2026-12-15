@@ -13,8 +13,8 @@ export const site = {
   repo: "https://github.com/XavvyGabby/About-Me-Website",
   liveUrl: "https://xavvygabby.github.io/About-Me-Website/",
 
-  formspreeId: "", // TODO (Xander): create the Formspree form and paste its ID
-  cv: "", // Added later, e.g. "Xander-Salamat-CV.pdf" (file goes in public/)
+  formspreeId: "mpprrvrj", // https://formspree.io/f/mpprrvrj (sends to Xander's Gmail)
+  cv: "Xander-Gabriel-Salamat-CV.pdf", // in public/; web copy without the phone number (send the full CV directly)
   portrait: "badge/portrait.jpg", // 600x800; full-size original in media-originals/
 
   diploma: {

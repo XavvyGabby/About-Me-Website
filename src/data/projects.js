@@ -93,20 +93,32 @@ export const projects = [
   },
   {
     id: "campuspulse",
+    featured: true,
     title: "CampusPulse",
     group: true,
-    tagline: "Social app for university students",
-    role: "Git lead and implementation",
+    tagline: "Campus community app for posts, events and announcements",
+    role: "Full-stack developer and UI designer",
     type: "Mobile app",
+    team: "3 students",
+    when: "Aug – Sep 2026",
     description:
-      "A social media app for university students, built with .NET MAUI. Students can post, comment and react, follow campus events and announcements, and pick their interests, backed by an ASP.NET Core API with login and an admin dashboard.",
-    features: [
-      "Posts, comments and reactions",
-      "Campus events and announcements",
-      "Interest-based profiles",
-      "Admin dashboard with reports and categories, behind JWT login",
+      "A diploma team project: one place for a campus's student posts, events and official announcements, with moderation tools for admins. Built with .NET MAUI for Android and Windows, on an ASP.NET Core REST API with JWT login and an Azure SQL database.",
+    built: [
+      "Registration, login and role-based access for Students and Admins, including account deactivation and suspension",
+      "The Admin dashboard, category management, user profiles and a feed personalised by followed interests",
+      "A redesign of the Student and Admin screens and the app's navigation, tested and fixed on a real Android phone",
+      "Comment editing, search and filtering, and input validation; merged teammates' branches",
     ],
-    tech: [".NET MAUI", "C#", "ASP.NET Core", "Entity Framework", "MSTest"],
+    features: [
+      "Post, comment and react",
+      "Join events and track the ones you're attending",
+      "Read campus-wide announcements",
+      "Follow interests to personalise the feed",
+      "Moderate reports and manage users",
+    ],
+    challenge:
+      "The app's flat page routing had no back history, so \"Back\" sent people to the wrong screen. I added a small navigation history helper that records each route and returns to the real previous page.",
+    tech: [".NET MAUI", "C#", "ASP.NET Core", "Entity Framework", "Azure SQL", "JWT", "MSTest"],
     screens: [
       { src: "projects/campuspulse/campuspulse_homefeed.jpg", alt: "Home feed" },
       { src: "projects/campuspulse/campuspulse_events.jpg", alt: "Events" },

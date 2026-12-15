@@ -1427,7 +1427,15 @@ html:has(.book[open]) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
+  /* Fits the screen with the title bar and footer; a long case file scrolls inside its page. */
+  height: min(640px, 100vh - 48px - 140px);
   padding: 18px;
+}
+
+.book .case-body > .case-media,
+.book .case-body > .case-info {
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .book .case-body > .case-media,
@@ -1448,14 +1456,17 @@ html:has(.book[open]) {
   color: var(--text);
 }
 
-.book .case-body > .case-info {
+/* The glowing spine sits in the gap between the two pages (on the book, so a scrolling page can't clip it). */
+.book .case-body {
   position: relative;
 }
 
-.book .case-body > .case-info::before {
+.book .case-body::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 -14px;
+  top: 18px;
+  bottom: 18px;
+  left: calc(50% - 7px);
   width: 14px;
   box-sizing: border-box;
   border-inline: 2px solid var(--accent);
