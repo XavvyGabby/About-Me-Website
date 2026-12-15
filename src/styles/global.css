@@ -944,11 +944,12 @@ section[id] {
   text-transform: uppercase;
 }
 
+/* Screenshots and clips are shown whole (never cropped), letterboxed on black. */
 .case-shot {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border: 2px solid var(--text);
-  background: var(--surface-2);
+  background: #0B0B0B;
 }
 
 .case-shot img,
@@ -956,7 +957,7 @@ section[id] {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .case-thumbs {
@@ -1041,7 +1042,8 @@ section[id] {
 
 .case-meta {
   display: flex;
-  gap: 28px;
+  flex-wrap: wrap;
+  gap: 10px 28px;
   font-family: var(--font-label);
   font-size: 12px;
   letter-spacing: 1px;
@@ -1220,6 +1222,11 @@ section[id] {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 10;
+  object-fit: contain;
+  background: #0B0B0B;
+}
+
+.peek-card.is-phone img {
   object-fit: cover;
   object-position: top;
 }
@@ -1308,6 +1315,12 @@ section[id] {
   --bg: #0B0B0B;
   --text: #F2F1EC;
   --muted: #B8B6AE;
+  --surface: #141414;
+  --rule-soft: rgba(242, 241, 236, 0.35);
+  --accent-text: #FF5A26;
+  --btn-bg: #F2F1EC;
+  --btn-text: #0B0B0B;
+  --tag-text: #F2F1EC;
   width: min(1080px, 100% - 48px);
   max-width: none;
   max-height: calc(100% - 48px);
@@ -1417,8 +1430,9 @@ html:has(.book[open]) {
   padding: 18px;
 }
 
-.book .case-media,
-.book .case-info {
+.book .case-body > .case-media,
+.book .case-body > .case-info,
+.book-case {
   --bg: #F2F1EC;
   --text: #0B0B0B;
   --muted: #3E3D39;
@@ -1428,16 +1442,17 @@ html:has(.book[open]) {
   --btn-bg: #0B0B0B;
   --btn-text: #F2F1EC;
   --tag-text: #0B0B0B;
+  --surface: #FFFFFF;
   padding: 28px 32px;
   background: var(--bg);
   color: var(--text);
 }
 
-.book .case-info {
+.book .case-body > .case-info {
   position: relative;
 }
 
-.book .case-info::before {
+.book .case-body > .case-info::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 -14px;
@@ -1464,6 +1479,160 @@ html:has(.book[open]) {
 
 .book-tagline {
   color: var(--muted);
+}
+
+/* "Hardest problem" callout in a case file. */
+.case-challenge {
+  padding: 12px 14px;
+  border: 2px solid var(--text);
+  background: var(--surface);
+  box-shadow: 5px 5px 0 var(--accent);
+}
+
+.case-challenge .kicker {
+  margin-bottom: 4px;
+  color: var(--accent-text);
+}
+
+.case-challenge p:last-child {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Desktop projects: a wider window with Preview and Case file tabs. */
+.book.is-desktop {
+  width: min(1120px, 100% - 48px);
+}
+
+.book-tabs {
+  display: flex;
+  border-bottom: 2px solid var(--text);
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.book-tabs button {
+  height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-right: 2px solid var(--text);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.book-tabs button[aria-selected="true"] {
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: inset 0 -4px 0 var(--accent);
+}
+
+.book-tabs button:not([aria-selected="true"]):hover {
+  background: var(--surface);
+}
+
+.book-preview {
+  padding: 16px 16px 0;
+}
+
+.book-preview .case-shot {
+  aspect-ratio: auto;
+  height: min(50vh, 480px);
+  border-color: var(--rule-soft);
+}
+
+.book-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  margin-top: 12px;
+  padding: 12px 2px 16px;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.book-summary-title {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 125;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.book-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  list-style: none;
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.book-chips li {
+  padding: 3px 8px;
+  border: 1px solid var(--text);
+}
+
+.book-chips li.is-solid {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.book-case {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 36px;
+}
+
+.book-case-main,
+.book-case-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.book-mini {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 2px solid var(--text);
+  background: #0B0B0B;
+  cursor: pointer;
+}
+
+.book-mini img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.book-mini > span {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 4px 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.book-mini:hover > span {
+  background: var(--text);
+  color: var(--bg);
 }
 
 /* ============ Skills + About ============ */

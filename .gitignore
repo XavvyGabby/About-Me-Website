@@ -4,3 +4,40 @@ dist
 media-originals
 *.local
 .DS_Store
+
+# Photos, videos and models stay private by default. Only files the site itself shows
+# (allowed below) can be pushed, and those are public on the live site anyway.
+# Anything else, anywhere in the repo (personal photos, originals, drafts), is ignored.
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.avif
+*.heic
+*.heif
+*.bmp
+*.tif
+*.tiff
+*.raw
+*.mp4
+*.mov
+*.webm
+*.glb
+*.gltf
+*.psd
+*.JPG
+*.JPEG
+*.PNG
+*.MP4
+*.MOV
+*.HEIC
+
+# What the site uses:
+!public/badge/portrait.jpg
+!public/images/logo/*
+!public/images/roman/*
+!public/projects/**
+!src/assets/*
+!src/components/Lanyard/card.glb
+!src/components/Lanyard/lanyard.png

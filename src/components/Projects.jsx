@@ -103,57 +103,199 @@ function CaseMedia({ project, num }) {
   );
 }
 
-function CaseFile({ project, num, children }) {
-  const { title, role, type, description, features = [], tech = [], code, live } = project;
+// The pieces of a case file. Optional fields (team, when, built, challenge) only show when filled.
+function CaseMeta({ project }) {
+  const rows = [
+    ["Role", project.role],
+    ["Type", project.type],
+    ["Team", project.team],
+    ["When", project.when],
+  ].filter(([, value]) => value);
+  return (
+    <dl className="case-meta">
+      {rows.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function CaseList({ label, items }) {
+  if (!items?.length) return null;
+  return (
+    <div>
+      <p className="kicker">{label}</p>
+      <ul className="case-features">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function CaseChallenge({ text }) {
+  if (!text) return null;
+  return (
+    <div className="case-challenge">
+      <p className="kicker">Hardest problem</p>
+      <p>{text}</p>
+    </div>
+  );
+}
+
+function CaseTags({ tech = [] }) {
+  return (
+    <ul className="tags" aria-label="Built with">
+      {tech.map((t) => (
+        <li key={t} className="tag">
+          {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CaseLinks({ project }) {
+  const { title, code, live } = project;
   const links = [
     code && { href: code, label: "Code", aria: `Code for ${title} (opens in new tab)` },
     live && { href: live, label: "Live site", aria: `Live site for ${title} (opens in new tab)` },
   ].filter(Boolean);
+  if (links.length === 0) return <p className="kicker">Links coming soon</p>;
+  return (
+    <div className="case-links">
+      {links.map((l) => (
+        <a key={l.label} className="btn btn-solid btn-small" href={l.href} aria-label={l.aria} {...ext}>
+          {l.label} <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </div>
+  );
+}
 
+function CaseWriteUp({ project }) {
+  return (
+    <>
+      <p className="case-about">{project.description}</p>
+      <CaseList label="What I built" items={project.built} />
+      <CaseList label="Key features" items={project.features} />
+      <CaseChallenge text={project.challenge} />
+    </>
+  );
+}
+
+// Media beside the write-up: the phone list's case files and the two-page book window.
+function CaseFile({ project, num, children }) {
   return (
     <div className="case-body">
       <CaseMedia project={project} num={num} />
       <div className="case-info">
         {children}
-        <dl className="case-meta">
-          <div>
-            <dt>Role</dt>
-            <dd>{role}</dd>
-          </div>
-          <div>
-            <dt>Type</dt>
-            <dd>{type}</dd>
-          </div>
-        </dl>
-        <p className="case-about">{description}</p>
-        <div>
-          <p className="kicker">Key features</p>
-          <ul className="case-features">
-            {features.map((f) => (
-              <li key={f}>{f}</li>
-            ))}
-          </ul>
-        </div>
-        <ul className="tags" aria-label="Built with">
-          {tech.map((t) => (
-            <li key={t} className="tag">
-              {t}
-            </li>
-          ))}
-        </ul>
-        {links.length > 0 ? (
-          <div className="case-links">
-            {links.map((l) => (
-              <a key={l.label} className="btn btn-solid btn-small" href={l.href} aria-label={l.aria} {...ext}>
-                {l.label} <span aria-hidden="true">↗</span>
-              </a>
-            ))}
-          </div>
-        ) : (
-          <p className="kicker">Links coming soon</p>
-        )}
+        <CaseMeta project={project} />
+        <CaseWriteUp project={project} />
+        <CaseTags tech={project.tech} />
+        <CaseLinks project={project} />
       </div>
     </div>
+  );
+}
+
+// Projects with wide screenshots or a clip (desktop apps, websites, games) get the room they
+// need: a Preview tab with big media and a one-line summary, and a Case file tab with the
+// full write-up.
+function DesktopBook({ project, num, tab, setTab }) {
+  const { title, tagline, role, type, team, tech = [], live, shots } = project;
+  const chips = [role, team ? `${type} · ${team}` : type];
+  return (
+    <>
+      <div className="book-tabs" role="tablist" aria-label={`${title}: views`}>
+        <button
+          type="button"
+          role="tab"
+          id="book-tab-preview"
+          aria-selected={tab === "preview"}
+          aria-controls="book-panel"
+          onClick={() => setTab("preview")}
+        >
+          <span aria-hidden="true">▶</span> Preview
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="book-tab-case"
+          aria-selected={tab === "case"}
+          aria-controls="book-panel"
+          onClick={() => setTab("case")}
+        >
+          Case file
+        </button>
+      </div>
+
+      {tab === "preview" ? (
+        <div role="tabpanel" id="book-panel" aria-labelledby="book-tab-preview" className="book-preview">
+          <CaseMedia project={project} num={num} />
+          <div className="book-summary">
+            <div>
+              <p>
+                <b id="book-title" className="book-summary-title">
+                  {title}
+                </b>{" "}
+                <span className="book-tagline">— {tagline}</span>
+              </p>
+              <ul className="book-chips" aria-label="Quick facts">
+                {chips.map((c) => (
+                  <li key={c} className="is-solid">
+                    {c}
+                  </li>
+                ))}
+                {tech.slice(0, 3).map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+                {tech.length > 3 && <li>+{tech.length - 3}</li>}
+              </ul>
+            </div>
+            {live ? (
+              <a className="btn btn-solid" href={live} aria-label={`Live site for ${title} (opens in new tab)`} {...ext}>
+                Live site <span aria-hidden="true">↗</span>
+              </a>
+            ) : (
+              <button type="button" className="btn btn-outline" onClick={() => setTab("case")}>
+                Read case file
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div role="tabpanel" id="book-panel" aria-labelledby="book-tab-case" className="book-case">
+          <div className="book-case-main">
+            <div>
+              <p className="kicker book-kicker">Case file — No. {num}</p>
+              <h3 id="book-title" className="book-title">
+                {title}
+              </h3>
+              <p className="book-tagline">{tagline}</p>
+            </div>
+            <CaseWriteUp project={project} />
+          </div>
+          <aside className="book-case-side">
+            <button type="button" className="book-mini" onClick={() => setTab("preview")}>
+              <img src={shots[0].src} alt="" decoding="async" />
+              <span>
+                <span aria-hidden="true">▶</span> {shots[0].video ? "Watch clip" : "Preview"} · {shots.length}{" "}
+                {shots.length === 1 ? "shot" : "shots"}
+              </span>
+            </button>
+            <CaseMeta project={project} />
+            <CaseTags tech={tech} />
+            <CaseLinks project={project} />
+          </aside>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -166,6 +308,7 @@ function Shelf() {
   const dialogRef = useRef(null);
   const [openIdx, setOpenIdx] = useState(null);
   const [peekIdx, setPeekIdx] = useState(null); // hovered or focused spine
+  const [tab, setTab] = useState("preview"); // desktop projects: Preview or Case file
   const n = projects.length;
 
   useEffect(() => {
@@ -174,11 +317,14 @@ function Shelf() {
     if (openIdx === null && d.open) d.close();
   }, [openIdx]);
 
+  useEffect(() => setTab("preview"), [openIdx]); // every project opens on its preview
+
   const turn = (step) => setOpenIdx((i) => (i + step + n) % n);
   const p = openIdx === null ? null : projects[openIdx];
   const num = p && pad(openIdx + 1);
   const prev = p && projects[(openIdx - 1 + n) % n];
   const next = p && projects[(openIdx + 1) % n];
+  const desktop = Boolean(p && !p.screens?.length && p.shots?.length);
 
   // Up to three screenshots of the hovered book float beside the shelf and lean toward the mouse.
   const peek = peekIdx === null ? null : projects[peekIdx];
@@ -237,7 +383,7 @@ function Shelf() {
 
       <dialog
         ref={dialogRef}
-        className="book"
+        className={`book${desktop ? " is-desktop" : ""}`}
         aria-labelledby="book-title"
         onClose={() => setOpenIdx(null)}
         onClick={(e) => e.target === e.currentTarget && setOpenIdx(null)} // backdrop click
@@ -259,15 +405,19 @@ function Shelf() {
                 ✕
               </button>
             </div>
-            <CaseFile key={p.id} project={p} num={num}>
-              <div>
-                <p className="kicker book-kicker">Case file — No. {num}</p>
-                <h3 id="book-title" className="book-title">
-                  {p.title}
-                </h3>
-                <p className="book-tagline">{p.tagline}</p>
-              </div>
-            </CaseFile>
+            {desktop ? (
+              <DesktopBook key={p.id} project={p} num={num} tab={tab} setTab={setTab} />
+            ) : (
+              <CaseFile key={p.id} project={p} num={num}>
+                <div>
+                  <p className="kicker book-kicker">Case file — No. {num}</p>
+                  <h3 id="book-title" className="book-title">
+                    {p.title}
+                  </h3>
+                  <p className="book-tagline">{p.tagline}</p>
+                </div>
+              </CaseFile>
+            )}
             <div className="book-bar book-foot">
               <button type="button" onClick={() => turn(-1)}>
                 ← {prev.title}

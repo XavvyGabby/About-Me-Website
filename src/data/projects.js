@@ -4,6 +4,10 @@ import { site } from "./site.js";
 // a case file.
 // - `tagline`: the one-liner on the row. `description`: the paragraph in the case file.
 // - `role` / `type`: shown at the top of the case file. `features`: the "Key features" list.
+// - Optional: `team` (e.g. "3 students"), `when` (e.g. "Oct – Dec 2026"), `built` (a "What I built"
+//   list, best for team projects) and `challenge` (a "Hardest problem" paragraph). Hidden when empty.
+// - Projects with `shots` (wide screenshots or a clip) open in the desktop window, with Preview and
+//   Case file tabs; projects with `screens` (phone apps) open as a two-page book.
 // - `featured: true` adds the red FEATURED label and opens that case file on page load.
 // - `group: true` adds the GROUP label.
 // - Media lives in public/projects/<id>/ and is referenced as "projects/<id>/<file>":
@@ -14,6 +18,51 @@ import { site } from "./site.js";
 //   With neither, the case file shows a "screenshots coming" placeholder.
 // - `code` / `live`: links; a link is hidden while it's empty.
 export const projects = [
+  {
+    id: "songbird",
+    featured: true,
+    title: "Songbird Clinic",
+    group: true,
+    tagline: "Online booking and live portals for a clinic",
+    role: "Implementation and Git lead",
+    type: "Web app",
+    team: "3 students",
+    when: "Oct – Dec 2026 · in progress",
+    description:
+      "A diploma team project: one site for a made-up community clinic, where guests ask for a call-back, patients book visits, and doctors, reception and admins run their day.",
+    built: [
+      "Project set-up (Django, Docker and the team docs); led planning and Git reviews",
+      "The guest site, sign-up and login, and the Patient Portal",
+      "The whole doctor portal: schedule, appointment requests and availability",
+      "Staff chat, notifications and live page updates",
+    ],
+    features: [
+      "Book, reschedule and cancel visits from a doctor's real free times",
+      "Doctors accept, decline or suggest another time from a live calendar",
+      "Real-time staff chat and pages that update without reloading",
+      "Online visits through Google Meet links",
+    ],
+    challenge:
+      "Stopping double-booking. Checks in Python could both pass when two requests arrived at the same moment, so I moved the rule into PostgreSQL: the database itself refuses an overlapping booking, and the site shows a friendly \"that time was just taken\".",
+    tech: ["Django", "Python", "PostgreSQL", "Django Channels", "JavaScript", "Docker", "Azure"],
+    // Guest-site screens only. songbird_guest04 (teammates' names and avatars) is left out on purpose.
+    shots: [
+      {
+        src: "projects/songbird/songbird_guest01.png",
+        video: "projects/songbird/songbird_clip.mp4",
+        alt: "Site walkthrough",
+      },
+      { src: "projects/songbird/songbird_guest01.png", alt: "How a visit works, in four steps" },
+      { src: "projects/songbird/songbird_register.png", alt: "Creating an account" },
+      { src: "projects/songbird/songbird_guest02.png", alt: "Location and opening hours" },
+      { src: "projects/songbird/songbird_guest03.png", alt: "Our story: why a lantern" },
+      { src: "projects/songbird/songbird_terms.png", alt: "Privacy and terms" },
+      { src: "projects/songbird/songbird_terms02.png", alt: "Terms of service" },
+    ],
+    code: "", // Private team repo on Azure DevOps
+    // Student demo: remove this link once it's taken down after the final assessment.
+    live: "https://songbird-demo-0ri0s-dxcadgf9heb2fghs.japanwest-01.azurewebsites.net/",
+  },
   {
     id: "project-slayer",
     featured: true,
@@ -47,7 +96,7 @@ export const projects = [
     title: "CampusPulse",
     group: true,
     tagline: "Social app for university students",
-    role: "Team member", // TODO (Xander): your part of the project
+    role: "Git lead and implementation",
     type: "Mobile app",
     description:
       "A social media app for university students, built with .NET MAUI. Students can post, comment and react, follow campus events and announcements, and pick their interests, backed by an ASP.NET Core API with login and an admin dashboard.",
@@ -71,7 +120,7 @@ export const projects = [
     title: "QuickQueue",
     group: true,
     tagline: "Predicts campus café wait times",
-    role: "Team member", // TODO (Xander): your part of the project
+    role: "Designer and implementation",
     type: "Mobile app",
     description:
       "A .NET MAUI app for checking campus café queues. Pick a café and it estimates your wait from how many people are in line and that café's average service time.",
