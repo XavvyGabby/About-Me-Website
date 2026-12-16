@@ -22,6 +22,3 @@ export const site = {
     provider: "Techtorium NZIIT",
   },
 };
-
-// "XGS", or "X·G·S" in Roman mode (badge logo, card back, Roman strap).
-export const initials = (roman) => (roman ? site.initials.split("").join("·") : site.initials);

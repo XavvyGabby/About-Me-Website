@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="en" data-mode="dark" data-roman="false">
+<html lang="en" data-mode="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0B0B0B" />
-    <!-- Keeps search engines from listing the site while it's a work in progress. Remove when ready to be found. -->
+    <!-- Kept on purpose: the site is a digital business card reached from the CV, not something to find by search. -->
     <meta name="robots" content="noindex" />
-    <title>Xander Gabriel Salamat — Full-Stack Developer</title>
+    <title>Xander Gabriel Salamat — Aspiring Full-Stack Developer</title>
     <meta
       name="description"
       content="Xander Gabriel Salamat is a software development student in Auckland, NZ, building mobile apps, web apps and games."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Xander Gabriel Salamat — Full-Stack Developer" />
+    <meta property="og:title" content="Xander Gabriel Salamat — Aspiring Full-Stack Developer" />
     <meta
       property="og:description"
       content="Projects, skills and experience of Xander Gabriel Salamat, an aspiring full-stack developer in Auckland, NZ."
@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Instrument+Serif:ital@1&family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Instrument+Serif:ital@1&display=swap"
     />
 
     <!-- Apply the saved theme before React mounts so there's no flash. Keep in sync with src/hooks/useTheme.js -->
@@ -36,7 +36,6 @@
         try {
           var t = JSON.parse(localStorage.getItem("xs-theme")) || {};
           document.documentElement.setAttribute("data-mode", t.dark === false ? "light" : "dark");
-          // Roman is switched off while the Cyber theme is rolled out.
         } catch (e) {}
       })();
     </script>

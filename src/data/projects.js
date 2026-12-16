@@ -67,18 +67,30 @@ export const projects = [
     id: "project-slayer",
     featured: true,
     title: "Project Slayer",
-    tagline: "2D roguelike shooter",
-    role: "Solo",
+    tagline: "Top-down 2D action game with a dragon boss",
+    role: "Solo: programming, level design, UI and audio",
     type: "Game",
+    when: "Apr – May 2026",
     description:
-      "A 2D roguelike shooter I programmed in Unity. You survive wave after wave by defeating enemies, and every new wave brings in a new type of enemy to deal with.",
-    features: [
-      "Wave-based survival with a new enemy type each wave",
-      "Melee and ranged weapons: sword, spear and bow",
-      "Dragon boss fight with its own health bar",
-      "Death and win screens showing the wave reached and time survived",
+      "A complete top-down 2D game I made on my own in Unity 6 for a diploma assessment. A knight fights through waves of melee tanks and archers, then a three-phase dragon boss. The tiles, sprites and audio come from third-party asset packs; the code, level and game flow are mine.",
+    built: [
+      "The player: WASD movement on Unity's new Input System, a health bar and weapon switching",
+      "Three weapons: a dash-thrust spear, an arc-swing sword and a charge-shot bow with an aim indicator",
+      "Three enemy types, including the dragon boss, and a wave spawner that spawns just off camera",
+      "The game flow: synopsis, menus, settings, pause, checkpoints, a running timer, and death and win screens",
+      "The tilemap level, collisions and map bounds, with the sprites, animations, music and sound effects wired in",
+      "The Windows build, plus an issue log of the 18 bugs I found and fixed",
     ],
-    tech: ["Unity", "C#"],
+    features: [
+      "Three weapons: thrust and dash with the spear, sweep with the sword, charge and shoot with the bow",
+      "Three waves of melee tanks, archers and a dragon boss",
+      "A boss with three phases: melee, a flying strike, then fireballs and summons",
+      "A checkpoint at each cleared wave, so you retry from there after dying",
+      "A running timer on the HUD and on the death and win screens",
+    ],
+    challenge:
+      "The weapons fought each other: scripts sat on the wrong objects and every weapon fired at once. I moved each script onto its own weapon, switched them all off in Awake() and had a WeaponManager turn on only the equipped one. A related bug, player movement overriding the spear's dash, I fixed with an isDashing flag.",
+    tech: ["Unity", "C#", "Input System", "2D Tilemap", "TextMeshPro"],
     shots: [
       {
         src: "projects/project-slayer/projectslayer_gameunity.png",
@@ -88,8 +100,8 @@ export const projects = [
       { src: "projects/project-slayer/projectslayer_gameunity.png", alt: "Level in the Unity editor" },
       { src: "projects/project-slayer/projectslayer_menuunity.png", alt: "Main menu in the Unity editor" },
     ],
-    code: "", // TODO (Xander)
-    live: "", // TODO (Xander): e.g. an itch.io page
+    code: "https://github.com/XavvyGabby/Project-Slayer",
+    live: "", // Windows build only for now; add an itch.io page here if there's ever one
   },
   {
     id: "campuspulse",
@@ -173,9 +185,7 @@ export const projects = [
       { src: "projects/heatedhaven/heatedhaven_search.png", alt: "Search" },
       { src: "projects/heatedhaven/heatedhaven_bookmarks.png", alt: "Bookmarks" },
     ],
-    // TODO (Xander): the repo is private right now. Once it's public, set:
-    // code: "https://github.com/XavvyGabby/Food-Recipe-App",
-    code: "",
+    code: "https://github.com/XavvyGabby/Food-Recipe-App",
     live: "",
   },
   {

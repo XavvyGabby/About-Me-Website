@@ -4,11 +4,11 @@ export const skills = [
   { group: "Languages", items: ["C#", "Python", "JavaScript", "SQL", "HTML", "CSS", "XAML"] },
   {
     group: "Frameworks",
-    items: [".NET MAUI", "ASP.NET Core", "ASP.NET MVC", "Entity Framework", "Django", "Unity", "React", "Bootstrap"],
+    items: [".NET MAUI", "ASP.NET Core", "ASP.NET MVC", "Entity Framework", "Django", "Django Channels", "Unity", "React", "Bootstrap"],
   },
   {
     group: "Tools & practices",
-    items: ["Git", "GitHub", "GitHub Actions", "VS Code", "Vite", "Figma", "MSTest", "Selenium", "Agile", "CI/CD"],
+    items: ["Git", "GitHub", "GitHub Actions", "Docker", "Azure", "PostgreSQL", "Visual Studio", "VS Code", "Vite", "Figma", "MSTest", "Selenium", "Agile", "CI/CD"],
   },
   { group: "Currently learning", items: ["TypeScript", "Node.js"], learning: true },
 ];

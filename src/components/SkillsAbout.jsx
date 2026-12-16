@@ -3,26 +3,24 @@ import { useInView } from "motion/react";
 import { skills } from "../data/skills.js";
 import { useTheme } from "../hooks/useTheme.js";
 import { site } from "../data/site.js";
-import { romanArt } from "../data/credits.js";
 import Scene from "./Scene.jsx";
 import { Stagger, StaggerItem } from "./Reveal.jsx";
 import SectionHeading from "./SectionHeading.jsx";
-import RomanFigure from "./RomanFigure.jsx";
 import { BriefcaseIcon, GradCapIcon, MapPinIcon } from "./Icons.jsx";
 import { Fallback3D, hasWebGL, useCan3D } from "./three-support.jsx";
 
 const Globe = lazy(() => import("./Globe.jsx"));
 
 // Wireframe globe above the info card. Spins and drags on desktop; a still globe on touch screens
-// and with reduced motion; left out without WebGL or in the Roman theme.
+// and with reduced motion; left out without WebGL.
 function GlobePanel() {
-  const { dark, roman } = useTheme();
+  const { dark } = useTheme();
   const interactive = useCan3D();
   const [webgl] = useState(hasWebGL); // checked up front so the panel (and its ref) exists on first render
   const ref = useRef(null);
   const seen = useInView(ref, { once: true, margin: "200px 0px" }); // mount once, then keep it
   const inView = useInView(ref, { margin: "200px 0px" });
-  if (!webgl || roman) return null;
+  if (!webgl) return null;
   return (
     <div ref={ref} className="globe-panel" aria-hidden="true">
       <span className="globe-tag">{interactive ? "Drag to rotate" : "Auckland, NZ"}</span>
@@ -38,17 +36,10 @@ function GlobePanel() {
   );
 }
 
-const caesarCaption = (
-  <>
-    <em>Julius Caesar</em> by Andrea di Pietro di Marco Ferrucci, ca. 1512–14. <em lang="la">Veni, vidi, vici</em> — I
-    came, I saw, I coded.
-  </>
-);
-
 function Skills() {
   return (
     <section id="skills" className="skills" aria-labelledby="skills-title">
-      <SectionHeading id="skills-title" number={2} kicker="Stack" title="Skills" latin="Artes" />
+      <SectionHeading id="skills-title" number={2} kicker="Stack" title="Skills" />
       <Stagger className="skills-grid" gap={0.03}>
         {skills.map(({ group, items, learning }) => (
           <div key={group} className="skill-group">
@@ -71,7 +62,7 @@ function About() {
   const { diploma } = site;
   return (
     <section id="about" className="about" aria-labelledby="about-title">
-      <SectionHeading id="about-title" number={3} kicker="Profile" title="About" latin="De me" />
+      <SectionHeading id="about-title" number={3} kicker="Profile" title="About" />
       <div className="about-grid">
         <div className="about-text">
           <p>
@@ -90,12 +81,10 @@ function About() {
             portfolio as I go. Project Slayer is the first of them.
           </p>
           <p>
-            When I'm not coding I'm biking, gaming, watching Formula 1, or reading about the history of Rome — which is
-            where this site's Roman theme comes from.
+            When I'm not coding I'm biking, gaming, watching Formula 1, or reading about the history of Rome.
           </p>
         </div>
         <aside className="about-side">
-          <RomanFigure art={romanArt.caesar} width={250} caption={caesarCaption} className="caesar-figure" />
           <GlobePanel />
           <ul className="info-card card">
             <li>

@@ -37,7 +37,6 @@ media-originals
 !public/badge/portrait.jpg
 !public/apple-touch-icon.png
 !public/images/logo/*
-!public/images/roman/*
 !public/projects/**
 !src/assets/*
 !src/components/Lanyard/card.glb

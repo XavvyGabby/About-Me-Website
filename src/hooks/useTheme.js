@@ -4,13 +4,12 @@ import { createContext, createElement, useCallback, useContext, useEffect, useMe
 const STORAGE_KEY = "xs-theme";
 
 // Default is Cyber dark for first-time visitors (deliberately ignores prefers-color-scheme).
-// ponytail: Roman is forced off until it's rebuilt on the Cyber layout; restore `saved.roman === true` then.
 function readStoredTheme() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-    return { dark: saved.dark !== false, roman: false };
+    return { dark: saved.dark !== false };
   } catch {
-    return { dark: true, roman: false };
+    return { dark: true };
   }
 }
 
@@ -22,7 +21,6 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     const html = document.documentElement;
     html.setAttribute("data-mode", theme.dark ? "dark" : "light");
-    html.setAttribute("data-roman", theme.roman ? "true" : "false");
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(theme));
     } catch {
@@ -31,9 +29,8 @@ export function ThemeProvider({ children }) {
   }, [theme]);
 
   const setDark = useCallback((dark) => setTheme((t) => ({ ...t, dark })), []);
-  const toggleRoman = useCallback(() => setTheme((t) => ({ ...t, roman: !t.roman })), []);
 
-  const value = useMemo(() => ({ ...theme, setDark, toggleRoman }), [theme, setDark, toggleRoman]);
+  const value = useMemo(() => ({ ...theme, setDark }), [theme, setDark]);
   return createElement(ThemeContext.Provider, { value }, children);
 }
 

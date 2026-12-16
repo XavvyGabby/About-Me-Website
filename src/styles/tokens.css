@@ -1,4 +1,4 @@
-/* Theme tokens. Two independent attributes on <html>: data-mode="light|dark" and data-roman="true|false".
+/* Theme tokens. <html data-mode="light|dark">.
    Default theme: Swiss Cyber-Brutalism. Dark is the default mode; light is the paper version.
    Contrast-checked: text/muted/accent-text all pass WCAG AA on --bg. Don't lighten --accent-text. */
 
@@ -18,7 +18,6 @@
   --btn-text: #F2F1EC;
   --tag-bg: transparent;
   --tag-text: #0B0B0B;
-  --ornament: #FF3D00;
   --shadow: none;
   --hard-shadow: 6px 6px 0 var(--accent);
   --danger: #B3261E;
@@ -67,78 +66,6 @@
   --danger: #FF8A75;
 
   --badge-card: #161616;
-
-  color-scheme: dark;
-}
-
-/* ---------- Roman light (also sets Roman type + shape for both Roman themes) ---------- */
-:root[data-roman="true"] {
-  --bg: #F4EFE4;
-  --surface: #FBF8F1;
-  --surface-2: #E9E1CF;
-  --border: #D9CDB4;
-  --text: #2A2320;
-  --muted: #4C433B;
-  --accent: #7A1F1F;
-  --accent-text: #7A1F1F;
-  --btn-bg: #7A1F1F;
-  --btn-text: #FBF8F1;
-  --tag-bg: #EFE3CC;
-  --tag-text: #6B1B1B;
-  --ornament: #B08D2E;
-  --shadow: 0 1px 0 rgba(42, 35, 32, .08);
-  --danger: #8E1B1B;
-
-  --badge-card: #FBF8F1;
-  --badge-band: #7A1F1F;
-  --badge-strap: #7A1F1F;
-  --badge-strap-edge: #B08D2E;
-  --badge-strap-text: #F1D48A;
-
-  --font-display: "Cinzel", "Times New Roman", serif;
-  --font-body: "EB Garamond", Georgia, "Times New Roman", serif;
-  --font-label: "Cinzel", "Times New Roman", serif;
-  --font-tag: "EB Garamond", Georgia, serif;
-  --body-size: 19px;
-  --h1-size: 68px;
-  --h1-tracking: 1px;
-  --heading-tracking: 0.5px;
-  --label-tracking: 2px;
-  --label-size: 13px;
-  --tag-size: 16px;
-
-  --r-control: 3px;
-  --r-card: 4px;
-  --r-inner: 2px;
-  --r-pill: 2px;
-  --r-photo: 170px 170px 6px 6px;
-  --r-badge: 6px;
-
-  color-scheme: light;
-}
-
-/* ---------- Roman dark ---------- */
-:root[data-roman="true"][data-mode="dark"] {
-  --bg: #17120F;
-  --surface: #211915;
-  --surface-2: #2C221C;
-  --border: #3B2F27;
-  --text: #F1E9DA;
-  --muted: #B5A895;
-  --accent: #C9A24A;
-  --accent-text: #D9A441;
-  --btn-bg: #A8322D;
-  --btn-text: #FFF7EC;
-  --tag-bg: #34201A;
-  --tag-text: #E7B8A4;
-  --ornament: #C9A24A;
-  --shadow: none;
-  --danger: #F0A08F;
-
-  --badge-card: #211915;
-  --badge-band: #A8322D;
-  --badge-strap: #A8322D;
-  --badge-strap-edge: #C9A24A;
 
   color-scheme: dark;
 }

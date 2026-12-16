@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { projects } from "../data/projects.js";
-import { romanArt } from "../data/credits.js";
 import Scene from "./Scene.jsx";
 import { Stagger, StaggerItem } from "./Reveal.jsx";
 import SectionHeading from "./SectionHeading.jsx";
-import RomanFigure from "./RomanFigure.jsx";
 import Scramble from "./Scramble.jsx";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" };
@@ -449,8 +447,7 @@ export default function Projects({ direction }) {
   return (
     <Scene id="projects" className="section" direction={direction} aria-labelledby="projects-title">
       <div className="container">
-        <RomanFigure art={romanArt.pontDuGard} width={592} className="banner-figure" />
-        <SectionHeading id="projects-title" number={1} kicker="Selected work" title="Index" latin="Opera">
+        <SectionHeading id="projects-title" number={1} kicker="Selected work" title="Index">
           <span className="kicker">
             {pad(projects.length)} projects / 2024—2026
           </span>

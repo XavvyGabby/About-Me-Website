@@ -2,16 +2,21 @@ import { lazy, Suspense, useRef, useState } from "react";
 import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useTheme } from "../hooks/useTheme.js";
 import { experience } from "../data/experience.js";
-import { romanArt } from "../data/credits.js";
-import { formatPeriod } from "../utils/roman.js";
 import Scene from "./Scene.jsx";
 import SectionHeading from "./SectionHeading.jsx";
-import RomanFigure from "./RomanFigure.jsx";
 import { Stagger, StaggerItem } from "./Reveal.jsx";
 import Todo from "./Todo.jsx";
 import { Fallback3D, useCan3D } from "./three-support.jsx";
 
 const Galea = lazy(() => import("./Galea.jsx"));
+
+// { month: "Aug", year: 2024 } + { month: "Sep", year: 2024 } -> "Aug — Sep 2024"
+const part = (d, withYear) => [d.month, withYear && d.year].filter(Boolean).join(" ");
+function formatPeriod(from, to) {
+  if (!to) return `${part(from, true)} — Present`;
+  if (from.year === to.year && from.month && to.month) return `${part(from, false)} — ${part(to, true)}`;
+  return `${part(from, true)} — ${part(to, true)}`;
+}
 
 // Desktop only: a wireframe galea (Roman helmet) that turns as the timeline scrolls.
 function GaleaPanel({ progress, dark }) {
@@ -45,7 +50,7 @@ function GaleaPanel({ progress, dark }) {
 }
 
 export default function Experience({ direction }) {
-  const { roman, dark } = useTheme();
+  const { dark } = useTheme();
   const can3D = useCan3D();
   const reduceMotion = useReducedMotion();
   const timelineRef = useRef(null);
@@ -65,7 +70,7 @@ export default function Experience({ direction }) {
   return (
     <Scene id="experience" className="section" direction={direction} aria-labelledby="experience-title">
       <div className="container">
-        <SectionHeading id="experience-title" number={4} kicker="Timeline" title="Experience" latin="Cursus honorum" />
+        <SectionHeading id="experience-title" number={4} kicker="Timeline" title="Experience" />
         <div className="experience-layout">
           <Stagger as="ol" ref={timelineRef} className="timeline" gap={0.12}>
             <motion.span
@@ -79,7 +84,7 @@ export default function Experience({ direction }) {
                 key={`${item.role}-${item.from.year}`}
                 className={`timeline-item${i < lit ? " is-reached" : ""}`}
               >
-                <p className="timeline-date">{formatPeriod(item.from, item.to, roman)}</p>
+                <p className="timeline-date">{formatPeriod(item.from, item.to)}</p>
                 <h3>
                   {item.role}
                   <span className="timeline-org"> · {item.org || <Todo>provider</Todo>}</span>
@@ -88,8 +93,7 @@ export default function Experience({ direction }) {
               </StaggerItem>
             ))}
           </Stagger>
-          <RomanFigure art={romanArt.trajan} width={220} className="trajan-figure" />
-          {can3D && !roman && <GaleaPanel progress={scrollYProgress} dark={dark} />}
+          {can3D && <GaleaPanel progress={scrollYProgress} dark={dark} />}
         </div>
       </div>
     </Scene>

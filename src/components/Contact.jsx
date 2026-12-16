@@ -3,8 +3,6 @@ import { site } from "../data/site.js";
 import Scene from "./Scene.jsx";
 import SectionHeading from "./SectionHeading.jsx";
 import ContactForm from "./ContactForm.jsx";
-import RomanOnly from "./RomanOnly.jsx";
-import ViaAppia from "./ViaAppia.jsx";
 import Todo from "./Todo.jsx";
 import { CheckIcon, CopyIcon } from "./Icons.jsx";
 
@@ -37,7 +35,7 @@ export default function Contact({ direction }) {
   return (
     <Scene id="contact" className="section" direction={direction} aria-labelledby="contact-title">
       <div className="container contact">
-        <SectionHeading id="contact-title" number={5} kicker="Contact" title="Let's work together" latin="Scribe mihi" />
+        <SectionHeading id="contact-title" number={5} kicker="Contact" title="Let's work together" />
         <div className="contact-layout">
           <div className="contact-side">
             <p className="lede">
@@ -60,13 +58,6 @@ export default function Contact({ direction }) {
           </div>
           <ContactForm />
         </div>
-
-        <RomanOnly as="figure" className="via-appia-figure">
-          <ViaAppia />
-          <figcaption className="roman-caption">
-            Via Appia, 312 BC — all roads lead to Rome, and this one leads to my inbox
-          </figcaption>
-        </RomanOnly>
       </div>
     </Scene>
   );

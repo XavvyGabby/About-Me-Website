@@ -49,7 +49,7 @@ export default function Hero({ direction }) {
             <p className="hero-quote">“Turning ideas into working apps.”</p>
             <p className="hero-intro">
               I'm a software development student in Auckland who likes turning ideas into working apps, from campus
-              tools and recipe sites to a 2D roguelike. I'm looking for internships and junior roles where I can keep
+              tools and recipe sites to a 2D action game. I'm looking for internships and junior roles where I can keep
               learning.
             </p>
           </StaggerItem>

@@ -4,8 +4,6 @@ import { LOGOS } from "../Logo.jsx";
 // Draws the ID card (front + back) and the strap texture for each colour mode onto canvases, so
 // the 3D badge matches the static badge without exported image files.
 // Colours mirror src/styles/tokens.css — keep them in sync.
-// ponytail: Roman textures were dropped with the Cyber rollout; add romanLight/romanDark back here
-// when the Roman theme is rebuilt.
 const ACCENT = "#FF3D00";
 const THEMES = {
   dark: { card: "#161616", ink: "#F2F1EC", inkText: "#0B0B0B", muted: "#B8B6AE", photo: "#222222" },

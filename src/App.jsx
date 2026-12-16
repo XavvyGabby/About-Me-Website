@@ -1,8 +1,6 @@
 import { MotionConfig } from "motion/react";
 import { useScrollDirection } from "./hooks/useScrollDirection.js";
 import Masthead from "./components/Masthead.jsx";
-import RomanOnly from "./components/RomanOnly.jsx";
-import Meander from "./components/Meander.jsx";
 import Hero from "./components/Hero.jsx";
 import Projects from "./components/Projects.jsx";
 import SkillsAbout from "./components/SkillsAbout.jsx";
@@ -21,9 +19,6 @@ export default function App() {
       </a>
 
       <div className="page">
-        <RomanOnly className="meander-top">
-          <Meander />
-        </RomanOnly>
         <Masthead />
         <main id="main">
           <Hero direction={direction} />
