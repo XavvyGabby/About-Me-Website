@@ -8,7 +8,7 @@ export const skills = [
   },
   {
     group: "Tools & practices",
-    items: ["Git", "GitHub", "GitHub Actions", "Docker", "Azure", "PostgreSQL", "Visual Studio", "VS Code", "Vite", "Figma", "MSTest", "Selenium", "Agile", "CI/CD"],
+    items: ["Git", "GitHub", "GitHub Actions", "Azure DevOps", "Docker", "Azure", "PostgreSQL", "SQLite", "Visual Studio", "VS Code", "Vite", "Figma", "MSTest", "Selenium", "Agile", "CI/CD"],
   },
   { group: "Currently learning", items: ["TypeScript", "Node.js"], learning: true },
 ];
