@@ -1,8 +1,9 @@
 import { lazy, Suspense, useRef, useState } from "react";
-import { useInView } from "motion/react";
+import { useInView, useReducedMotion } from "motion/react";
 import { skills } from "../data/skills.js";
 import { useTheme } from "../hooks/useTheme.js";
 import { site } from "../data/site.js";
+import { PHONE, useMedia } from "../hooks/useMedia.js";
 import Scene from "./Scene.jsx";
 import { Stagger, StaggerItem } from "./Reveal.jsx";
 import SectionHeading from "./SectionHeading.jsx";
@@ -11,11 +12,13 @@ import { Fallback3D, hasWebGL, useCan3D } from "./three-support.jsx";
 
 const Globe = lazy(() => import("./Globe.jsx"));
 
-// Wireframe globe above the info card. Spins and drags on desktop; a still globe on touch screens
-// and with reduced motion; left out without WebGL.
+// Wireframe globe above the info card. Spins and drags on desktop; on phones and tablets it turns
+// once when it scrolls into view, then rests; still with reduced motion; left out without WebGL.
 function GlobePanel() {
   const { dark } = useTheme();
   const interactive = useCan3D();
+  const phone = useMedia(PHONE);
+  const reduceMotion = useReducedMotion();
   const [webgl] = useState(hasWebGL); // checked up front so the panel (and its ref) exists on first render
   const ref = useRef(null);
   const seen = useInView(ref, { once: true, margin: "200px 0px" }); // mount once, then keep it
@@ -29,7 +32,7 @@ function GlobePanel() {
       </span>
       <Fallback3D>
         <Suspense fallback={null}>
-          {seen && <Globe dark={dark} interactive={interactive} active={inView} />}
+          {seen && <Globe dark={dark} interactive={interactive} spin={phone && !reduceMotion} active={inView} />}
         </Suspense>
       </Fallback3D>
     </div>
@@ -60,11 +63,12 @@ function Skills() {
 
 function About() {
   const { diploma } = site;
+  const [more, setMore] = useState(false); // phones show the first paragraph until "Read more"
   return (
     <section id="about" className="about" aria-labelledby="about-title">
       <SectionHeading id="about-title" number={3} kicker="Profile" title="About" />
       <div className="about-grid">
-        <div className="about-text">
+        <div className={`about-text${more ? " is-open" : ""}`}>
           <p>
             My coding story started in 2022 with an IT major in senior high back in the Philippines. It really clicked
             after I moved to New Zealand: for a Digital Technology project on an issue at my school, I built my first
@@ -83,6 +87,11 @@ function About() {
           <p>
             When I'm not coding I'm biking, gaming, watching Formula 1, or reading about the history of Rome.
           </p>
+          {!more && (
+            <button type="button" className="about-more" onClick={() => setMore(true)}>
+              Read more <span aria-hidden="true">↓</span>
+            </button>
+          )}
         </div>
         <aside className="about-side">
           <GlobePanel />

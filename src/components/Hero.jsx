@@ -43,8 +43,12 @@ export default function Hero({ direction }) {
           <StaggerItem className="strip-cell">
             <p className="kicker">■ Role</p>
             <p className="hero-role">{site.role}</p>
+            {/* Phones only: the ticker that says this is hidden there. */}
+            <p className="hero-status">
+              <span aria-hidden="true">■</span> Open to internships &amp; junior roles
+            </p>
           </StaggerItem>
-          <StaggerItem className="strip-cell">
+          <StaggerItem className="strip-cell strip-intro">
             <p className="kicker">■ Intro</p>
             <p className="hero-quote">“Turning ideas into working apps.”</p>
             <p className="hero-intro">
@@ -53,12 +57,12 @@ export default function Hero({ direction }) {
               learning.
             </p>
           </StaggerItem>
-          <StaggerItem className="strip-cell">
+          <StaggerItem className="strip-cell strip-contact">
             <p className="kicker">■ Contact</p>
             <Magnetic className="btn btn-solid" href="#projects" strength={0.15}>
               View my work <span aria-hidden="true">↘</span>
             </Magnetic>
-            <Magnetic className="btn btn-outline" href="#contact" strength={0.15}>
+            <Magnetic className="btn btn-outline hero-touch" href="#contact" strength={0.15}>
               Get in touch <span aria-hidden="true">→</span>
             </Magnetic>
             {site.cv && (

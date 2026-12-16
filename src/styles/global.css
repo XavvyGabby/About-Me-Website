@@ -243,25 +243,6 @@ section[id] {
   color: var(--muted);
 }
 
-.label {
-  padding: 2px 6px;
-  border: 1px solid var(--text);
-  font-family: var(--font-label);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 1px;
-  line-height: 1.5;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.label.is-solid {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
-}
-
 .todo {
   padding: 1px 6px;
   border: 1px dashed currentColor;
@@ -728,112 +709,7 @@ section[id] {
   background: repeating-linear-gradient(90deg, var(--text) 0 3px, transparent 3px 5px, var(--text) 5px 6px, transparent 6px 9px);
 }
 
-/* ============ Projects: index of expandable case files ============ */
-.index-hint {
-  margin-bottom: 20px;
-  color: var(--muted);
-}
-
-.index {
-  list-style: none;
-  border-top: 1px solid var(--rule-soft);
-}
-
-.case {
-  border-bottom: 1px solid var(--rule-soft);
-}
-
-.case h3 {
-  font: inherit;
-  letter-spacing: normal;
-}
-
-.case-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 24px;
-  width: 100%;
-  min-height: 76px;
-  padding: 14px 12px;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 200ms ease;
-}
-
-.case-row:hover,
-.case.is-open .case-row {
-  background: var(--surface);
-}
-
-.case-num {
-  flex: 0 0 40px;
-  font-family: var(--font-label);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.case.is-open .case-num {
-  color: var(--accent-text);
-}
-
-.case-title {
-  flex: 0 0 230px;
-  font-family: var(--font-display);
-  font-variation-settings: "wdth" 100;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  line-height: 1.15;
-  text-transform: uppercase;
-}
-
-.case-tagline {
-  flex: 1 1 220px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.case-tech {
-  font-family: var(--font-label);
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
-.case-toggle {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  margin-left: auto;
-  border: 1px solid var(--text);
-  font-family: var(--font-label);
-  font-size: 20px;
-  font-weight: 700;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-}
-
-.case-row:hover .case-toggle {
-  background: var(--text);
-  color: var(--bg);
-}
-
-.case.is-open .case-toggle {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.case-panel {
-  overflow: hidden;
-  background: var(--surface);
-}
-
+/* ============ Case files (book window) ============ */
 .case-body {
   display: flex;
   flex-wrap: wrap;
@@ -1353,7 +1229,8 @@ html:has(.book[open]) {
 
 .book .case-body > .case-media,
 .book .case-body > .case-info,
-.book-case {
+.book-case,
+.pbook-page {
   --bg: #F2F1EC;
   --text: #0B0B0B;
   --muted: #3E3D39;
@@ -1955,6 +1832,294 @@ html:has(.book[open]) {
   transform-origin: left;
 }
 
+/* ============ Phones and tablets: pieces shown at 960px and below ============ */
+.mode-toggle,
+.hero-status,
+.about-more,
+.mobile-nav {
+  display: none;
+}
+
+/* Projects: the spines lie stacked like books on a table. */
+.stack-hint {
+  margin: 20px 0 16px;
+  color: var(--muted);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 8px;
+  overflow-x: clip; /* the pulled-out spine slides off the right edge */
+  list-style: none;
+}
+
+.stack-spine {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 14px;
+  border: 2px solid var(--text);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 220ms ease, box-shadow 220ms ease, background-color 150ms ease;
+}
+
+/* Headbands, like a real spine. */
+.stack-spine::before,
+.stack-spine::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-inline: 1px solid currentColor;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.stack-spine::before {
+  left: 50px;
+}
+
+.stack-spine::after {
+  right: 6px;
+}
+
+.stack-num {
+  color: var(--accent-text);
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.stack-title {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 125;
+  font-size: clamp(15px, 4.4vw, 22px);
+  font-weight: 900;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.stack-type {
+  max-width: 76px;
+  padding-right: 8px;
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.stack-spine.s-1 {
+  background: var(--bg);
+}
+
+.stack-spine.s-1 .stack-title {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--text);
+}
+
+.stack-spine.s-2 {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.stack-spine.s-2 .stack-num,
+.stack-spine.s-2 .stack-type {
+  color: inherit;
+}
+
+.stack-spine.s-4 {
+  background: repeating-linear-gradient(135deg, var(--surface) 0 8px, var(--surface-2) 8px 16px);
+}
+
+.is-pulled .stack-spine {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: -6px 6px 0 var(--text);
+  transform: translateX(14px);
+}
+
+.is-pulled .stack-spine .stack-num,
+.is-pulled .stack-spine .stack-type,
+.is-pulled .stack-spine .stack-title {
+  color: inherit;
+  -webkit-text-stroke: 0;
+}
+
+.is-pulled .stack-type {
+  font-weight: 700;
+}
+
+.stack-peek {
+  width: min(250px, 68%);
+  margin: 6px 8px 14px auto;
+  border: 2px solid var(--text);
+  background: #0B0B0B;
+  box-shadow: 5px 5px 0 var(--accent);
+  rotate: 3deg;
+  animation: stack-peek-in 240ms ease-out;
+}
+
+.stack-peek img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.stack-peek.is-phone img {
+  aspect-ratio: 4 / 3;
+}
+
+.stack-peek figcaption {
+  padding: 4px 8px;
+  border-top: 1px solid var(--text);
+  background: var(--bg);
+  font-family: var(--font-label);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+@keyframes stack-peek-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+/* Phone book: one full-screen paper page with the glowing red spine down its left edge. */
+.book.is-phone {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  box-shadow: none;
+}
+
+.book.is-phone .book-window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.book.is-phone .book-path {
+  min-width: 0;
+  padding-right: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.book.is-phone .book-count {
+  padding: 0 12px;
+}
+
+.pbook-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  padding: 20px 18px 32px 26px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-left: 12px solid var(--accent);
+  box-shadow: inset 12px 0 18px -12px rgba(255, 61, 0, 0.6);
+}
+
+.pbook-page .book-title {
+  font-size: clamp(26px, 8vw, 36px);
+}
+
+.pbook-page .case-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  padding: 12px 0;
+  border-block: 2px solid var(--text);
+}
+
+.pbook-page .case-thumbs {
+  gap: 6px;
+}
+
+.pbook-page .case-thumbs button {
+  width: 72px;
+  height: 41px;
+}
+
+.book.is-phone .book-foot button {
+  min-width: 60px;
+  height: 56px;
+  font-size: 18px;
+}
+
+.book.is-phone .foot-title {
+  display: none;
+}
+
+.book.is-phone .book-foot .book-count {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+/* Experience: the galea strip (only rendered on phones and tablets). */
+.galea-strip {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  height: 118px;
+  border: 2px solid var(--text);
+  background: var(--bg);
+  font-family: var(--font-label);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.galea-strip-canvas {
+  flex: none;
+  width: 114px;
+  border-right: 1px solid var(--rule-soft);
+}
+
+.galea-strip-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 10px 12px;
+}
+
+.galea-strip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 /* ============ Responsive ============ */
 @media (max-width: 960px) {
   .hero-grid {
@@ -1977,29 +2142,189 @@ html:has(.book[open]) {
   }
 
   .hero-badge {
+    order: -1;
     min-height: 0;
   }
 
   .badge {
-    width: 240px;
+    width: min(176px, 48vw);
     margin-top: 0;
+    rotate: -3deg;
   }
 
   .badge-strap {
-    height: 40px;
+    height: 28px;
+  }
+
+  .badge-meta {
+    font-size: 8px;
+  }
+
+  /* Hero (phone design B1): badge on top, the name in two lines, role, status and two buttons. */
+  .hero-marks,
+  .strip-intro,
+  .strip-cell .kicker,
+  .hero-touch,
+  .hero-links {
+    display: none;
+  }
+
+  .hero-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px 0 4px;
+  }
+
+  .hero-name {
+    display: block;
+  }
+
+  .hero-name > span {
+    display: inline-block;
+  }
+
+  .name-1,
+  .name-2,
+  .name-3 {
+    padding: 0;
+    font-variation-settings: "wdth" 100;
+    font-size: min(8.6vw, 48px);
+    letter-spacing: 0.5px;
+  }
+
+  .name-1 {
+    margin-right: 0.28em;
+  }
+
+  .name-2 {
+    color: var(--text);
+    -webkit-text-stroke: 0;
+  }
+
+  .hero-name > .name-3 {
+    display: block;
   }
 
   .hero-strip {
     grid-template-columns: 1fr;
+    border: 0;
   }
 
-  .strip-cell {
-    padding: 22px 0 26px;
+  .strip-cell,
+  .strip-cell:first-child,
+  .strip-cell:last-child {
+    gap: 0;
+    padding: 0 0 20px;
   }
 
   .strip-cell + .strip-cell {
-    border-top: 1px solid var(--text);
     border-left: 0;
+  }
+
+  .hero-role {
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  .hero-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .hero-status span {
+    color: var(--accent);
+  }
+
+  .strip-contact {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .strip-contact .btn {
+    justify-content: center;
+    gap: 8px;
+    padding-inline: 8px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  /* Masthead: one compact row, no ticker, an icon for the colour mode. */
+  .masthead {
+    border-top-width: 6px;
+  }
+
+  .masthead-row {
+    flex-wrap: nowrap;
+    padding: 6px 0;
+  }
+
+  .vol-long,
+  .ticker,
+  .mode-switch,
+  .back-to-top {
+    display: none;
+  }
+
+  .masthead-vol {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .mode-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--text);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  /* Tab bar fixed to the bottom of the screen. */
+  body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 2px solid var(--text);
+    background: var(--bg);
+  }
+
+  .mobile-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--muted);
+    font-family: var(--font-label);
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .mobile-nav a[aria-current] {
+    color: var(--accent-text);
+    box-shadow: inset 0 3px 0 var(--accent);
   }
 
   .skills-grid {
@@ -2023,9 +2348,65 @@ html:has(.book[open]) {
     gap: 48px;
   }
 
-  .case-body {
-    padding-left: 12px;
+  /* About (phone design D1): globe, the info list, then the story until "Read more". */
+  .about-grid {
+    gap: 24px;
   }
+
+  .about-side {
+    order: -1;
+  }
+
+  .globe-panel {
+    aspect-ratio: auto;
+    height: min(300px, 80vw);
+    border: 2px solid var(--text);
+  }
+
+  .info-card {
+    gap: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .info-card li {
+    padding: 12px 0;
+    border-top: 1px solid var(--rule-soft);
+  }
+
+  .info-card li:last-child {
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .about-text:not(.is-open) p + p {
+    display: none;
+  }
+
+  .about-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .experience-layout {
+    gap: 24px;
+  }
+
 }
 
 @media (max-width: 640px) {
@@ -2045,50 +2426,6 @@ html:has(.book[open]) {
     margin-bottom: 72px;
   }
 
-  .masthead-vol {
-    order: 3;
-    width: 100%;
-    font-size: 11px;
-  }
-
-  .case-row {
-    gap: 6px 14px;
-    padding-inline: 8px;
-  }
-
-  .case-num {
-    flex-basis: auto;
-  }
-
-  .case-title {
-    flex: 1 1 auto;
-    font-size: 19px;
-  }
-
-  .case-tagline {
-    flex-basis: 100%;
-    order: 5;
-  }
-
-  .case-toggle {
-    order: 3;
-  }
-
-  .case-tech,
-  .case-row .label {
-    order: 6;
-  }
-
-  .case-body {
-    gap: 24px;
-    padding: 4px 8px 28px;
-  }
-
-  .case-media,
-  .case-info {
-    flex-basis: 100%;
-  }
-
   .skills-grid,
   .field-row {
     grid-template-columns: 1fr;
@@ -2105,10 +2442,6 @@ html:has(.book[open]) {
     box-shadow: 6px 6px 0 var(--text);
   }
 
-  .back-to-top {
-    right: 14px;
-    bottom: 14px;
-  }
 }
 
 /* ============ Reduced motion ============ */

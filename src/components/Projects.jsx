@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { useInView, useReducedMotion } from "motion/react";
 import { projects } from "../data/projects.js";
+import { PHONE, useMedia } from "../hooks/useMedia.js";
 import Scene from "./Scene.jsx";
 import { Stagger, StaggerItem } from "./Reveal.jsx";
 import SectionHeading from "./SectionHeading.jsx";
@@ -186,7 +187,7 @@ function CaseWriteUp({ project }) {
   );
 }
 
-// Media beside the write-up: the phone list's case files and the two-page book window.
+// Media beside the write-up: the two-page book window.
 function CaseFile({ project, num, children }) {
   return (
     <div className="case-body">
@@ -299,30 +300,10 @@ function DesktopBook({ project, num, tab, setTab }) {
 
 const SPINE_HEIGHTS = [316, 300, 292, 326, 306];
 
-// Desktop view (CSS shows it above 960px; smaller screens keep the index list).
-// Each project is a book spine; clicking one opens it in a native modal <dialog>, which gives us
-// the backdrop, Esc to close, focus trapping and focus return for free.
-function Shelf() {
-  const dialogRef = useRef(null);
-  const [openIdx, setOpenIdx] = useState(null);
+// Desktop (above 960px). Each project is a book spine; hovering floats up to three of its
+// screenshots beside the shelf, clicking opens it in the book window.
+function Shelf({ openIdx, onOpen }) {
   const [peekIdx, setPeekIdx] = useState(null); // hovered or focused spine
-  const [tab, setTab] = useState("preview"); // desktop projects: Preview or Case file
-  const n = projects.length;
-
-  useEffect(() => {
-    const d = dialogRef.current;
-    if (openIdx !== null && !d.open) d.showModal();
-    if (openIdx === null && d.open) d.close();
-  }, [openIdx]);
-
-  useEffect(() => setTab("preview"), [openIdx]); // every project opens on its preview
-
-  const turn = (step) => setOpenIdx((i) => (i + step + n) % n);
-  const p = openIdx === null ? null : projects[openIdx];
-  const num = p && pad(openIdx + 1);
-  const prev = p && projects[(openIdx - 1 + n) % n];
-  const next = p && projects[(openIdx + 1) % n];
-  const desktop = Boolean(p && !p.screens?.length && p.shots?.length);
 
   // Up to three screenshots of the hovered book float beside the shelf and lean toward the mouse.
   const peek = peekIdx === null ? null : projects[peekIdx];
@@ -344,7 +325,7 @@ function Shelf() {
               className="spine"
               aria-pressed={i === openIdx}
               style={{ height: SPINE_HEIGHTS[i % SPINE_HEIGHTS.length] }}
-              onClick={() => setOpenIdx(i)}
+              onClick={() => onOpen(i)}
               onPointerEnter={() => setPeekIdx(i)}
               onFocus={() => setPeekIdx(i)}
               onBlur={() => setPeekIdx(null)}
@@ -378,71 +359,146 @@ function Shelf() {
           </div>
         )}
       </div>
-
-      <dialog
-        ref={dialogRef}
-        className={`book${desktop ? " is-desktop" : ""}`}
-        aria-labelledby="book-title"
-        onClose={() => setOpenIdx(null)}
-        onClick={(e) => e.target === e.currentTarget && setOpenIdx(null)} // backdrop click
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight") turn(1);
-          if (e.key === "ArrowLeft") turn(-1);
-        }}
-      >
-        {p && (
-          <div className="book-window">
-            <div className="book-bar">
-              <span className="book-path">
-                <span aria-hidden="true">■</span> <Scramble text={`Vol. 02 // No. ${num} // ${p.title}.case`} />
-              </span>
-              <span className="book-count">
-                {num} / {pad(n)}
-              </span>
-              <button type="button" className="book-close" aria-label="Close" onClick={() => setOpenIdx(null)}>
-                ✕
-              </button>
-            </div>
-            {desktop ? (
-              <DesktopBook key={p.id} project={p} num={num} tab={tab} setTab={setTab} />
-            ) : (
-              <CaseFile key={p.id} project={p} num={num}>
-                <div>
-                  <p className="kicker book-kicker">Case file — No. {num}</p>
-                  <h3 id="book-title" className="book-title">
-                    {p.title}
-                  </h3>
-                  <p className="book-tagline">{p.tagline}</p>
-                </div>
-              </CaseFile>
-            )}
-            <div className="book-bar book-foot">
-              <button type="button" onClick={() => turn(-1)}>
-                ← {prev.title}
-              </button>
-              <span className="book-count" aria-hidden="true">
-                Esc closes · ← → turn
-              </span>
-              <button type="button" onClick={() => turn(1)}>
-                {next.title} →
-              </button>
-            </div>
-          </div>
-        )}
-      </dialog>
     </div>
   );
 }
 
+// Phones and tablets: the spines lie stacked like books on a table. The first tap pulls one out
+// and shows a screenshot; tapping it again opens the book.
+function SpineStack({ onOpen }) {
+  const [pulled, setPulled] = useState(null);
+  return (
+    <div className="index-only">
+      <p className="kicker stack-hint" id="stack-hint">
+        Tap a spine to pull it out · tap again to open
+      </p>
+      <Stagger as="ol" className="stack" aria-label="Projects" gap={0.06}>
+        {projects.map((b, i) => {
+          const isPulled = pulled === i;
+          const media = b.screens?.length ? b.screens : (b.shots ?? []);
+          return (
+            <StaggerItem as="li" key={b.id} className={isPulled ? "is-pulled" : undefined}>
+              {isPulled && media[0] && (
+                <figure className={`stack-peek${b.screens?.length ? " is-phone" : ""}`} aria-hidden="true">
+                  <img src={media[0].src} alt="" decoding="async" />
+                  <figcaption>
+                    {b.title} · {media.length} {media.length === 1 ? "shot" : "shots"}
+                  </figcaption>
+                </figure>
+              )}
+              <button
+                type="button"
+                className={`stack-spine s-${i % 5}`}
+                aria-describedby="stack-hint"
+                aria-haspopup="dialog"
+                aria-expanded={isPulled}
+                onClick={() => (isPulled ? onOpen(i) : setPulled(i))}
+              >
+                <span className="stack-num">{pad(i + 1)}</span>
+                <span className="stack-title">{b.title}</span>
+                <span className="stack-type">{isPulled ? "Open ↗" : b.type}</span>
+              </button>
+            </StaggerItem>
+          );
+        })}
+      </Stagger>
+    </div>
+  );
+}
+
+// The book window, a native modal <dialog> (backdrop, Esc to close, focus trapping and focus
+// return for free). Desktop: two pages, or Preview / Case file tabs for desktop projects.
+// Phones: one full-screen page with the whole case file.
+function Book({ openIdx, setOpenIdx, phone }) {
+  const dialogRef = useRef(null);
+  const [tab, setTab] = useState("preview"); // desktop projects: Preview or Case file
+  const n = projects.length;
+
+  useEffect(() => {
+    const d = dialogRef.current;
+    if (openIdx !== null && !d.open) d.showModal();
+    if (openIdx === null && d.open) d.close();
+  }, [openIdx]);
+
+  useEffect(() => setTab("preview"), [openIdx]); // every project opens on its preview
+
+  const turn = (step) => setOpenIdx((i) => (i + step + n) % n);
+  const p = openIdx === null ? null : projects[openIdx];
+  const num = p && pad(openIdx + 1);
+  const prev = p && projects[(openIdx - 1 + n) % n];
+  const next = p && projects[(openIdx + 1) % n];
+  const desktop = Boolean(p && !phone && !p.screens?.length && p.shots?.length);
+  const heading = p && (
+    <div>
+      <p className="kicker book-kicker">Case file — No. {num}</p>
+      <h3 id="book-title" className="book-title">
+        {p.title}
+      </h3>
+      <p className="book-tagline">{p.tagline}</p>
+    </div>
+  );
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className={`book${desktop ? " is-desktop" : ""}${phone ? " is-phone" : ""}`}
+      aria-labelledby="book-title"
+      onClose={() => setOpenIdx(null)}
+      onClick={(e) => e.target === e.currentTarget && setOpenIdx(null)} // backdrop click
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") turn(1);
+        if (e.key === "ArrowLeft") turn(-1);
+      }}
+    >
+      {p && (
+        <div className="book-window">
+          <div className="book-bar">
+            <span className="book-path">
+              <span aria-hidden="true">■</span> <Scramble text={`Vol. 02 // No. ${num} // ${p.title}.case`} />
+            </span>
+            <span className="book-count">
+              {num} / {pad(n)}
+            </span>
+            <button type="button" className="book-close" aria-label="Close" onClick={() => setOpenIdx(null)}>
+              ✕
+            </button>
+          </div>
+          {phone ? (
+            <div key={p.id} className="pbook-page">
+              {heading}
+              <CaseMeta project={p} />
+              <CaseMedia project={p} num={num} />
+              <CaseWriteUp project={p} />
+              <CaseTags tech={p.tech} />
+              <CaseLinks project={p} />
+            </div>
+          ) : desktop ? (
+            <DesktopBook key={p.id} project={p} num={num} tab={tab} setTab={setTab} />
+          ) : (
+            <CaseFile key={p.id} project={p} num={num}>
+              {heading}
+            </CaseFile>
+          )}
+          <div className="book-bar book-foot">
+            <button type="button" onClick={() => turn(-1)} aria-label={phone ? `Previous: ${prev.title}` : undefined}>
+              ← <span className="foot-title">{prev.title}</span>
+            </button>
+            <span className="book-count" aria-hidden="true">
+              {phone ? `Next: ${next.title}` : "Esc closes · ← → turn"}
+            </span>
+            <button type="button" onClick={() => turn(1)} aria-label={phone ? `Next: ${next.title}` : undefined}>
+              <span className="foot-title">{next.title}</span> →
+            </button>
+          </div>
+        </div>
+      )}
+    </dialog>
+  );
+}
+
 export default function Projects({ direction }) {
-  const [open, setOpen] = useState(() => new Set(projects.filter((p) => p.featured).map((p) => p.id)));
-  const allOpen = open.size === projects.length;
-  const toggle = (id) =>
-    setOpen((prev) => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
-    });
+  const [openIdx, setOpenIdx] = useState(null);
+  const phone = useMedia(PHONE);
 
   return (
     <Scene id="projects" className="section" direction={direction} aria-labelledby="projects-title">
@@ -451,63 +507,10 @@ export default function Projects({ direction }) {
           <span className="kicker">
             {pad(projects.length)} projects / 2024—2026
           </span>
-          <button
-            type="button"
-            className="btn btn-outline btn-small index-only"
-            onClick={() => setOpen(allOpen ? new Set() : new Set(projects.map((p) => p.id)))}
-          >
-            {allOpen ? "Collapse all −" : "Expand all +"}
-          </button>
         </SectionHeading>
-        <Shelf />
-        <p className="kicker index-hint index-only">Select a project to open its case file ↓</p>
-
-        <Stagger as="ol" className="index index-only" gap={0.08}>
-          {projects.map((p, i) => {
-            const num = pad(i + 1);
-            const isOpen = open.has(p.id);
-            return (
-              <StaggerItem as="li" key={p.id} className={`case${isOpen ? " is-open" : ""}`}>
-                <h3>
-                  <button
-                    type="button"
-                    className="case-row"
-                    id={`case-${p.id}`}
-                    aria-expanded={isOpen}
-                    aria-controls={`panel-${p.id}`}
-                    onClick={() => toggle(p.id)}
-                  >
-                    <span className="case-num">{num}</span>
-                    <span className="case-title">{p.title}</span>
-                    <span className="case-tagline">{p.tagline}</span>
-                    <span className="case-tech">{p.tech.slice(0, 2).join(" · ")}</span>
-                    {p.featured && <span className="label is-solid">Featured</span>}
-                    {p.group && <span className="label">Group</span>}
-                    <span className="case-toggle" aria-hidden="true">
-                      {isOpen ? "−" : "+"}
-                    </span>
-                  </button>
-                </h3>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      id={`panel-${p.id}`}
-                      role="region"
-                      aria-labelledby={`case-${p.id}`}
-                      className="case-panel"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.35, ease: "easeOut" }}
-                    >
-                      <CaseFile project={p} num={num} />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </StaggerItem>
-            );
-          })}
-        </Stagger>
+        <Shelf openIdx={openIdx} onOpen={setOpenIdx} />
+        <SpineStack onOpen={setOpenIdx} />
+        <Book openIdx={openIdx} setOpenIdx={setOpenIdx} phone={phone} />
       </div>
     </Scene>
   );

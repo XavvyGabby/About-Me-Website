@@ -63,10 +63,11 @@ function Helmet({ progress, colors, readout }) {
   );
 }
 
-export default function Galea({ progress, dark, active, readout }) {
+// `fov` frames it: smaller = bigger helmet (the phone strip uses a tighter shot).
+export default function Galea({ progress, dark, active, readout, fov = 30 }) {
   const colors = dark ? { line: "#F2F1EC", fill: "#242424" } : { line: "#0B0B0B", fill: "#E6E4DC" };
   return (
-    <Canvas camera={{ position: [0, 0, 60], fov: 30 }} dpr={[1, 2]} frameloop={active ? "always" : "never"}>
+    <Canvas camera={{ position: [0, 0, 60], fov }} dpr={[1, 2]} frameloop={active ? "always" : "never"}>
       <ambientLight intensity={0.6} />
       <directionalLight position={[20, 30, 40]} intensity={1.6} />
       <Helmet progress={progress} colors={colors} readout={readout} />

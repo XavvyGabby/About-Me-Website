@@ -1,5 +1,5 @@
-import { useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Line, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { mesh } from "topojson-client";
@@ -62,7 +62,24 @@ function Marker() {
   );
 }
 
-function Earth({ line, fill }) {
+// One full turn that eases to a stop on the starting view (phones), then no more frames.
+function SpinOnce({ run, children }) {
+  const ref = useRef(null);
+  const t = useRef(0);
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    if (run) invalidate();
+  }, [run, invalidate]);
+  useFrame((state, delta) => {
+    if (!run || t.current >= 1) return;
+    t.current = Math.min(1, t.current + delta / 3.5);
+    ref.current.rotation.y = (1 - t.current) ** 3 * -Math.PI * 2;
+    state.invalidate();
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
+function Earth({ line, fill, spin }) {
   const { borders, graticule } = useMemo(() => {
     const geo = mesh(world, world.objects.countries); // coastlines + borders, each drawn once
     const meridians = range(-180, 150, 30).map((lon) => range(-90, 90, 3).map((lat) => [lon, lat]));
@@ -73,16 +90,18 @@ function Earth({ line, fill }) {
 
   return (
     <group rotation-x={VIEW.lat * rad}>
-      <group rotation-y={-VIEW.lon * rad}>
-        {/* Solid fill hides the lines on the far side. */}
-        <mesh>
-          <sphereGeometry args={[1, 64, 32]} />
-          <meshBasicMaterial color={fill} />
-        </mesh>
-        <Lines positions={graticule} color={line} opacity={0.28} />
-        <Lines positions={borders} color={line} opacity={0.9} />
-        <Marker />
-      </group>
+      <SpinOnce run={spin}>
+        <group rotation-y={-VIEW.lon * rad}>
+          {/* Solid fill hides the lines on the far side. */}
+          <mesh>
+            <sphereGeometry args={[1, 64, 32]} />
+            <meshBasicMaterial color={fill} />
+          </mesh>
+          <Lines positions={graticule} color={line} opacity={0.28} />
+          <Lines positions={borders} color={line} opacity={0.9} />
+          <Marker />
+        </group>
+      </SpinOnce>
       <group rotation={[10 * rad, 0, -18 * rad]}>
         <Line points={orbit} color="#FF3D00" lineWidth={1.5} dashed dashSize={0.06} gapSize={0.08} />
       </group>
@@ -91,14 +110,14 @@ function Earth({ line, fill }) {
 }
 
 // Wireframe globe with country borders and a pulsing marker on Auckland. Spins slowly and can be
-// dragged on desktop; holds still on touch screens (dragging would fight page scrolling) and with
+// dragged on desktop; turns once on phones (dragging would fight page scrolling); still with
 // reduced motion.
-export default function Globe({ dark, interactive, active }) {
+export default function Globe({ dark, interactive, spin, active }) {
   const line = dark ? "#F2F1EC" : "#0B0B0B";
   const fill = dark ? "#0B0B0B" : "#F2F1EC";
   return (
     <Canvas camera={{ position: [0, 0, 4.2], fov: 40 }} dpr={[1, 2]} frameloop={active && interactive ? "always" : "demand"}>
-      <Earth line={line} fill={fill} />
+      <Earth line={line} fill={fill} spin={spin && active} />
       <OrbitControls
         enabled={interactive}
         enableZoom={false}

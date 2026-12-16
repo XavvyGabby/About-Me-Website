@@ -8,6 +8,7 @@ import Experience from "./components/Experience.jsx";
 import Contact from "./components/Contact.jsx";
 import Footer from "./components/Footer.jsx";
 import BackToTop from "./components/BackToTop.jsx";
+import MobileNav from "./components/MobileNav.jsx";
 
 export default function App() {
   const direction = useScrollDirection();
@@ -31,6 +32,7 @@ export default function App() {
       </div>
 
       <BackToTop />
+      <MobileNav />
     </MotionConfig>
   );
 }

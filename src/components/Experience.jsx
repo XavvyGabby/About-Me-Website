@@ -1,12 +1,13 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useMemo, useRef, useState } from "react";
 import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useTheme } from "../hooks/useTheme.js";
+import { PHONE, useMedia } from "../hooks/useMedia.js";
 import { experience } from "../data/experience.js";
 import Scene from "./Scene.jsx";
 import SectionHeading from "./SectionHeading.jsx";
 import { Stagger, StaggerItem } from "./Reveal.jsx";
 import Todo from "./Todo.jsx";
-import { Fallback3D, useCan3D } from "./three-support.jsx";
+import { Fallback3D, hasWebGL, useCan3D } from "./three-support.jsx";
 
 const Galea = lazy(() => import("./Galea.jsx"));
 
@@ -49,9 +50,48 @@ function GaleaPanel({ progress, dark }) {
   );
 }
 
+// Phones and tablets: a small galea in a strip that sticks to the top of the screen and turns as
+// the timeline scrolls past. Mounts only once it is near the screen.
+function GaleaStrip({ progress, dark }) {
+  const ref = useRef(null);
+  const readout = useRef(null);
+  const seen = useInView(ref, { once: true, margin: "200px 0px" });
+  const inView = useInView(ref, { margin: "200px 0px" });
+  return (
+    <aside ref={ref} className="galea-strip" aria-hidden="true">
+      <div className="galea-strip-canvas">
+        <Fallback3D>
+          <Suspense fallback={null}>
+            {seen && <Galea progress={progress} dark={dark} active={inView} readout={readout} fov={21} />}
+          </Suspense>
+        </Fallback3D>
+      </div>
+      <div className="galea-strip-info">
+        <div className="galea-strip-row">
+          <span>Obj // Galea</span>
+          <span className="galea-rot" ref={readout}>
+            Rot Y −30°
+          </span>
+        </div>
+        <div className="galea-years">
+          <span>2023</span>
+          <span>2024</span>
+          <span>2025</span>
+          <span>2026</span>
+        </div>
+        <div className="galea-bar">
+          <motion.span style={{ scaleX: progress }} />
+        </div>
+      </div>
+    </aside>
+  );
+}
+
 export default function Experience({ direction }) {
   const { dark } = useTheme();
   const can3D = useCan3D();
+  const phone = useMedia(PHONE);
+  const webgl = useMemo(() => phone && hasWebGL(), [phone]); // only tested where the strip can show
   const reduceMotion = useReducedMotion();
   const timelineRef = useRef(null);
   // The gold line draws from the first entry to the last as the timeline scrolls through the view.
@@ -72,6 +112,7 @@ export default function Experience({ direction }) {
       <div className="container">
         <SectionHeading id="experience-title" number={4} kicker="Timeline" title="Experience" />
         <div className="experience-layout">
+          {webgl && !reduceMotion && <GaleaStrip progress={scrollYProgress} dark={dark} />}
           <Stagger as="ol" ref={timelineRef} className="timeline" gap={0.12}>
             <motion.span
               className="timeline-line"

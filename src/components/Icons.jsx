@@ -56,6 +56,32 @@ export const MailIcon = (p) => (
   </Stroke>
 );
 
+// Phone tab bar
+export const HomeIcon = (p) => (
+  <Stroke {...p}>
+    <path d="M3 11 12 4l9 7v9H3z" />
+  </Stroke>
+);
+
+export const GridIcon = (p) => (
+  <Stroke {...p}>
+    <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+  </Stroke>
+);
+
+export const LayersIcon = (p) => (
+  <Stroke {...p}>
+    <path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5" />
+  </Stroke>
+);
+
+export const UserIcon = (p) => (
+  <Stroke {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21c1-4 4-6 8-6s7 2 8 6" />
+  </Stroke>
+);
+
 export const DownloadIcon = (p) => (
   <Stroke {...p}>
     <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
